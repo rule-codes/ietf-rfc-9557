@@ -1,0 +1,210 @@
+import Testing
+
+@testable import RFC_9557
+
+extension `IETF.RFC.9557.Timestamp Tests`.Test {
+    @Suite
+    struct `Edge Cases Time Zone` {
+        @Test
+        func `IANA time zone case sensitivity`() throws {
+
+            let ts1 = try IETF.RFC.`9557`.Timestamp("2022-07-08T00:14:07Z[Europe/Paris]")
+            let ts2 = try IETF.RFC.`9557`.Timestamp("2022-07-08T00:14:07Z[europe/paris]")
+
+            #expect(ts1.suffix?.timeZone?.identifier == "Europe/Paris")
+            #expect(ts2.suffix?.timeZone?.identifier == "europe/paris")
+            #expect(ts1.suffix?.timeZone != ts2.suffix?.timeZone)
+        }
+
+        @Test
+        func `Offset time zones`() throws {
+            let inputs = [
+                ("2022-07-08T00:14:07+08:45[+08:45]", "+08:45"),
+                ("2022-07-08T00:14:07-05:00[-05:00]", "-05:00"),
+                ("2022-07-08T00:14:07+00:00[+00:00]", "+00:00"),
+            ]
+
+            for (input, expectedOffset) in inputs {
+                let ts = try IETF.RFC.`9557`.Timestamp(input)
+                if case .offset(let offset, _) = ts.suffix?.timeZone {
+                    #expect(offset == expectedOffset)
+                } else {
+                    Issue.record("Expected offset time zone")
+                }
+            }
+        }
+
+        @Test
+        func `Critical time zones`() throws {
+            let ts = try IETF.RFC.`9557`.Timestamp("2022-07-08T00:14:07Z[!Europe/London]")
+            #expect(ts.suffix?.timeZone?.isCritical == true)
+        }
+
+        @Test
+        func `Complex IANA time zone names`() throws {
+            let names = [
+                "America/Argentina/Buenos_Aires",
+                "America/Indiana/Indianapolis",
+                "America/North_Dakota/New_Salem",
+                "Etc/GMT+5",
+                "Etc/GMT-8",
+            ]
+
+            for name in names {
+                let input = "2022-07-08T00:14:07Z[\(name)]"
+                let ts = try IETF.RFC.`9557`.Timestamp(input)
+                #expect(ts.suffix?.timeZone?.identifier == name)
+            }
+        }
+    }
+}
+
+extension `IETF.RFC.9557.Timestamp Tests`.Test {
+    @Suite
+    struct `Edge Cases Calendar` {
+        @Test
+        func `Common calendar systems`() throws {
+            let calendars = [
+                "hebrew", "islamic", "buddhist", "chinese", "japanese", "gregory", "iso8601",
+            ]
+
+            for calendar in calendars {
+                let input = "2022-07-08T00:14:07Z[u-ca=\(calendar)]"
+                let ts = try IETF.RFC.`9557`.Timestamp(input)
+                #expect(ts.suffix?.calendar?.identifier == calendar)
+            }
+        }
+
+        @Test
+        func `Calendar value case sensitivity`() throws {
+
+            let ts1 = try IETF.RFC.`9557`.Timestamp("2022-07-08T00:14:07Z[u-ca=Hebrew]")
+            let ts2 = try IETF.RFC.`9557`.Timestamp("2022-07-08T00:14:07Z[u-ca=hebrew]")
+
+            #expect(ts1.suffix?.calendar?.identifier == "Hebrew")
+            #expect(ts2.suffix?.calendar?.identifier == "hebrew")
+            #expect(ts1.suffix?.calendar != ts2.suffix?.calendar)
+        }
+    }
+}
+
+extension `IETF.RFC.9557.Timestamp Tests`.Test {
+    @Suite
+    struct `Edge Cases Complex Suffix` {
+        @Test
+        func `Time zone + calendar`() throws {
+            let input = "1996-12-19T16:39:57-08:00[America/Los_Angeles][u-ca=hebrew]"
+            let ts = try IETF.RFC.`9557`.Timestamp(input)
+
+            #expect(ts.suffix?.timeZone?.identifier == "America/Los_Angeles")
+            #expect(ts.suffix?.calendar?.identifier == "hebrew")
+        }
+
+        @Test
+        func `Time zone + calendar + custom tags`() throws {
+            let input = "2022-07-08T00:14:07Z[Europe/Paris][u-ca=gregory][foo=bar][baz=qux]"
+            let ts = try IETF.RFC.`9557`.Timestamp(input)
+
+            #expect(ts.suffix?.timeZone?.identifier == "Europe/Paris")
+            #expect(ts.suffix?.calendar?.identifier == "gregory")
+            #expect(ts.suffix?.tags.count == 2)
+        }
+
+        @Test
+        func `Multi-value suffix tags`() throws {
+            let input = "2022-07-08T00:14:07Z[foo=bar-baz-qux]"
+            let ts = try IETF.RFC.`9557`.Timestamp(input)
+
+            #expect(ts.suffix?.tags.count == 1)
+            #expect(ts.suffix?.tags.first?.values == ["bar", "baz", "qux"])
+        }
+
+        @Test
+        func `Critical and elective tags mixed`() throws {
+            let input = "2022-07-08T00:14:07Z[!u-ca=hebrew][foo=bar]"
+            let ts = try IETF.RFC.`9557`.Timestamp(input)
+
+            #expect(ts.suffix?.calendar?.identifier == "hebrew")
+            #expect(ts.suffix?.tags.count == 1)
+            #expect(ts.suffix?.tags.first?.critical == false)
+        }
+
+        @Test
+        func `Maximum complexity suffix`() throws {
+            let input =
+                "1996-12-19T16:39:57-08:00[!America/Los_Angeles][!u-ca=hebrew][foo=bar-baz][qux=test]"
+            let ts = try IETF.RFC.`9557`.Timestamp(input)
+
+            #expect(ts.suffix?.timeZone?.isCritical == true)
+            #expect(ts.suffix?.calendar?.identifier == "hebrew")
+            #expect(ts.suffix?.tags.count == 2)
+            #expect(ts.suffix?.hasCriticalComponents == true)
+        }
+    }
+}
+
+extension `IETF.RFC.9557.Timestamp Tests`.Test {
+    @Suite
+    struct `Edge Cases RFC 3339 Compatibility` {
+        @Test
+        func `Plain RFC 3339 timestamps (backward compatible)`() throws {
+            let inputs = [
+                "1996-12-19T16:39:57-08:00",
+                "2022-07-08T00:14:07Z",
+                "2022-07-08T00:14:07+00:00",
+                "1985-04-12T23:20:50.52Z",
+            ]
+
+            for input in inputs {
+                let ts = try IETF.RFC.`9557`.Timestamp(input)
+                #expect(ts.suffix == nil)
+            }
+        }
+
+        @Test
+        func `Fractional seconds with suffix`() throws {
+            let input = "1985-04-12T23:20:50.52Z[America/New_York]"
+            let ts = try IETF.RFC.`9557`.Timestamp(input)
+
+            #expect(ts.base.time.second.value == 50)
+            #expect(ts.suffix?.timeZone?.identifier == "America/New_York")
+        }
+
+        @Test
+        func `Leap second with suffix is refused`() {
+            #expect(throws: IETF.RFC.`9557`.Timestamp.Error.invalidBase("1990-12-31T23:59:60Z")) {
+                _ = try IETF.RFC.`9557`.Timestamp("1990-12-31T23:59:60Z[UTC]")
+            }
+        }
+
+        @Test
+        func `Z offset with time zone (no inconsistency)`() throws {
+
+            let input = "2022-07-08T00:14:07Z[Europe/Paris]"
+            let ts = try IETF.RFC.`9557`.Timestamp(input)
+
+            #expect(ts.base.offset == .utc)
+            #expect(ts.suffix?.timeZone?.identifier == "Europe/Paris")
+        }
+    }
+}
+
+extension `IETF.RFC.9557.Timestamp Tests`.Test {
+    @Suite
+    struct `Edge Cases Minimal Input` {
+        @Test
+        func `Single character time zone`() throws {
+            let input = "2022-07-08T00:14:07Z[Z]"
+            let ts = try IETF.RFC.`9557`.Timestamp(input)
+            #expect(ts.suffix?.timeZone?.identifier == "Z")
+        }
+
+        @Test
+        func `Single character key and value`() throws {
+            let input = "2022-07-08T00:14:07Z[a=b]"
+            let ts = try IETF.RFC.`9557`.Timestamp(input)
+            #expect(ts.suffix?.tags.first?.key == "a")
+            #expect(ts.suffix?.tags.first?.values == ["b"])
+        }
+    }
+}
