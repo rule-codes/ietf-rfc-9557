@@ -1,6 +1,6 @@
 import Testing
 
-@testable import RFC_9557
+@testable import IETF_RFC_9557
 
 enum `Time Zone Part Tests` {}
 

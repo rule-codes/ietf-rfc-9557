@@ -1,7 +1,7 @@
 import Binary
 import Testing
 
-@testable import RFC_9557
+@testable import IETF_RFC_9557
 
 enum `IETF.RFC.9557.Timestamp Tests` {}
 
