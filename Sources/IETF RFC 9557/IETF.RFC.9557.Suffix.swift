@@ -46,6 +46,7 @@ extension IETF.RFC.`9557`.Suffix {
             } catch {
                 throw Error.invalidTimeZoneOffset(offset)
             }
+
         case .iana(let name, _):
             do throws(IETF.RFC.`9557`.Validation.ValidationError) {
                 try IETF.RFC.`9557`.Validation.validateTimeZoneName(name)
