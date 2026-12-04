@@ -41,14 +41,14 @@ extension IETF.RFC.`9557`.Suffix {
     private static func validate(_ timeZone: IETF.RFC.`9557`.TimeZone) throws(Error) {
         switch timeZone {
         case .offset(let offset, _):
-            do throws(IETF.RFC.`9557`.Validation.ValidationError) {
+            do throws(IETF.RFC.`9557`.Validation.Error) {
                 try IETF.RFC.`9557`.Validation.validateTimeZoneOffset(offset)
             } catch {
                 throw Error.invalidTimeZoneOffset(offset)
             }
 
         case .iana(let name, _):
-            do throws(IETF.RFC.`9557`.Validation.ValidationError) {
+            do throws(IETF.RFC.`9557`.Validation.Error) {
                 try IETF.RFC.`9557`.Validation.validateTimeZoneName(name)
             } catch {
                 throw Error.invalidTimeZoneName(name)
@@ -213,7 +213,7 @@ extension IETF.RFC.`9557`.Suffix: ASCII.Parseable {
 
                 let key = String(decoding: keyBytes, as: UTF8.self)
 
-                do throws(IETF.RFC.`9557`.Validation.ValidationError) {
+                do throws(IETF.RFC.`9557`.Validation.Error) {
                     try IETF.RFC.`9557`.Validation.validateSuffixKey(key)
                 } catch {
                     throw Error.invalidKey(key)
@@ -238,7 +238,7 @@ extension IETF.RFC.`9557`.Suffix: ASCII.Parseable {
                 values.append(String(decoding: vBytes[vStart..<vBytes.count], as: UTF8.self))
 
                 for value in values {
-                    do throws(IETF.RFC.`9557`.Validation.ValidationError) {
+                    do throws(IETF.RFC.`9557`.Validation.Error) {
                         try IETF.RFC.`9557`.Validation.validateSuffixValue(value)
                     } catch {
                         throw Error.invalidValue(value)
@@ -247,7 +247,7 @@ extension IETF.RFC.`9557`.Suffix: ASCII.Parseable {
 
                 if key == "u-ca" {
                     if calendar == nil, let identifier = values.first {
-                        calendar = Calendar(__unchecked: (), identifier: identifier, isCritical: critical)
+                        calendar = try critical ? Calendar.critical(identifier) : Calendar(identifier)
                     }
 
                 } else {
@@ -257,15 +257,13 @@ extension IETF.RFC.`9557`.Suffix: ASCII.Parseable {
                     }
 
                     if !seenKeys.contains(key) {
-                        tags.append(
-                            IETF.RFC.`9557`.Suffix.Tag(
-
-                                __unchecked: (),
-                                key: key,
-                                values: values,
-                                critical: critical
+                        do throws(IETF.RFC.`9557`.Suffix.Tag.Error) {
+                            tags.append(
+                                try IETF.RFC.`9557`.Suffix.Tag(key: key, values: values, critical: critical)
                             )
-                        )
+                        } catch {
+                            throw Error(error)
+                        }
                         seenKeys.insert(key)
                     }
                 }
@@ -281,14 +279,14 @@ extension IETF.RFC.`9557`.Suffix: ASCII.Parseable {
                 if firstCharByte == ASCII.Code.plus.byte
                     || firstCharByte == ASCII.Code.hyphen.byte
                 {
-                    do throws(IETF.RFC.`9557`.Validation.ValidationError) {
+                    do throws(IETF.RFC.`9557`.Validation.Error) {
                         try IETF.RFC.`9557`.Validation.validateTimeZoneOffset(tzString)
                     } catch {
                         throw Error.invalidTimeZoneOffset(tzString)
                     }
                     timeZone = .offset(tzString, critical: critical)
                 } else {
-                    do throws(IETF.RFC.`9557`.Validation.ValidationError) {
+                    do throws(IETF.RFC.`9557`.Validation.Error) {
                         try IETF.RFC.`9557`.Validation.validateTimeZoneName(tzString)
                     } catch {
                         throw Error.invalidTimeZoneName(tzString)

@@ -16,7 +16,7 @@ extension IETF.RFC.`9557`.Suffix {
 extension IETF.RFC.`9557`.Suffix.Calendar {
 
     public init(_ identifier: String) throws(IETF.RFC.`9557`.Suffix.Error) {
-        do throws(IETF.RFC.`9557`.Validation.ValidationError) {
+        do throws(IETF.RFC.`9557`.Validation.Error) {
             try IETF.RFC.`9557`.Validation.validateSuffixValue(identifier)
         } catch {
             throw IETF.RFC.`9557`.Suffix.Error.invalidValue(identifier)

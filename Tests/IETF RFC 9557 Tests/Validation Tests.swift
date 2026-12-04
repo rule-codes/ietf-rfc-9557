@@ -26,44 +26,44 @@ extension `IETF.RFC.9557.Validation Tests` {
 
         @Test
         func `Invalid: uppercase letters`() {
-            #expect(throws: IETF.RFC.`9557`.Validation.ValidationError.self) {
+            #expect(throws: IETF.RFC.`9557`.Validation.Error.self) {
                 try IETF.RFC.`9557`.Validation.validateSuffixKey("U-CA")
             }
-            #expect(throws: IETF.RFC.`9557`.Validation.ValidationError.self) {
+            #expect(throws: IETF.RFC.`9557`.Validation.Error.self) {
                 try IETF.RFC.`9557`.Validation.validateSuffixKey("Foo")
             }
         }
 
         @Test
         func `Invalid: starts with digit`() {
-            #expect(throws: IETF.RFC.`9557`.Validation.ValidationError.self) {
+            #expect(throws: IETF.RFC.`9557`.Validation.Error.self) {
                 try IETF.RFC.`9557`.Validation.validateSuffixKey("1foo")
             }
         }
 
         @Test
         func `Invalid: starts with hyphen`() {
-            #expect(throws: IETF.RFC.`9557`.Validation.ValidationError.self) {
+            #expect(throws: IETF.RFC.`9557`.Validation.Error.self) {
                 try IETF.RFC.`9557`.Validation.validateSuffixKey("-foo")
             }
         }
 
         @Test
         func `Invalid: contains invalid characters`() {
-            #expect(throws: IETF.RFC.`9557`.Validation.ValidationError.self) {
+            #expect(throws: IETF.RFC.`9557`.Validation.Error.self) {
                 try IETF.RFC.`9557`.Validation.validateSuffixKey("foo@bar")
             }
-            #expect(throws: IETF.RFC.`9557`.Validation.ValidationError.self) {
+            #expect(throws: IETF.RFC.`9557`.Validation.Error.self) {
                 try IETF.RFC.`9557`.Validation.validateSuffixKey("foo.bar")
             }
-            #expect(throws: IETF.RFC.`9557`.Validation.ValidationError.self) {
+            #expect(throws: IETF.RFC.`9557`.Validation.Error.self) {
                 try IETF.RFC.`9557`.Validation.validateSuffixKey("foo bar")
             }
         }
 
         @Test
         func `Invalid: empty key`() {
-            #expect(throws: IETF.RFC.`9557`.Validation.ValidationError.self) {
+            #expect(throws: IETF.RFC.`9557`.Validation.Error.self) {
                 try IETF.RFC.`9557`.Validation.validateSuffixKey("")
             }
         }
@@ -92,27 +92,27 @@ extension `IETF.RFC.9557.Validation Tests`.Test {
 
         @Test
         func `Invalid: contains hyphens`() {
-            #expect(throws: IETF.RFC.`9557`.Validation.ValidationError.self) {
+            #expect(throws: IETF.RFC.`9557`.Validation.Error.self) {
                 try IETF.RFC.`9557`.Validation.validateSuffixValue("foo-bar")
             }
         }
 
         @Test
         func `Invalid: contains special characters`() {
-            #expect(throws: IETF.RFC.`9557`.Validation.ValidationError.self) {
+            #expect(throws: IETF.RFC.`9557`.Validation.Error.self) {
                 try IETF.RFC.`9557`.Validation.validateSuffixValue("foo@bar")
             }
-            #expect(throws: IETF.RFC.`9557`.Validation.ValidationError.self) {
+            #expect(throws: IETF.RFC.`9557`.Validation.Error.self) {
                 try IETF.RFC.`9557`.Validation.validateSuffixValue("foo.bar")
             }
-            #expect(throws: IETF.RFC.`9557`.Validation.ValidationError.self) {
+            #expect(throws: IETF.RFC.`9557`.Validation.Error.self) {
                 try IETF.RFC.`9557`.Validation.validateSuffixValue("foo_bar")
             }
         }
 
         @Test
         func `Invalid: empty value`() {
-            #expect(throws: IETF.RFC.`9557`.Validation.ValidationError.self) {
+            #expect(throws: IETF.RFC.`9557`.Validation.Error.self) {
                 try IETF.RFC.`9557`.Validation.validateSuffixValue("")
             }
         }
@@ -139,33 +139,33 @@ extension `IETF.RFC.9557.Validation Tests`.Test {
 
         @Test
         func `Invalid: dot-only parts`() {
-            #expect(throws: IETF.RFC.`9557`.Validation.ValidationError.self) {
+            #expect(throws: IETF.RFC.`9557`.Validation.Error.self) {
                 try IETF.RFC.`9557`.Validation.validateTimeZoneName(".")
             }
-            #expect(throws: IETF.RFC.`9557`.Validation.ValidationError.self) {
+            #expect(throws: IETF.RFC.`9557`.Validation.Error.self) {
                 try IETF.RFC.`9557`.Validation.validateTimeZoneName("..")
             }
-            #expect(throws: IETF.RFC.`9557`.Validation.ValidationError.self) {
+            #expect(throws: IETF.RFC.`9557`.Validation.Error.self) {
                 try IETF.RFC.`9557`.Validation.validateTimeZoneName("America/.")
             }
-            #expect(throws: IETF.RFC.`9557`.Validation.ValidationError.self) {
+            #expect(throws: IETF.RFC.`9557`.Validation.Error.self) {
                 try IETF.RFC.`9557`.Validation.validateTimeZoneName("../Europe")
             }
         }
 
         @Test
         func `Invalid: special characters`() {
-            #expect(throws: IETF.RFC.`9557`.Validation.ValidationError.self) {
+            #expect(throws: IETF.RFC.`9557`.Validation.Error.self) {
                 try IETF.RFC.`9557`.Validation.validateTimeZoneName("America/Los@Angeles")
             }
-            #expect(throws: IETF.RFC.`9557`.Validation.ValidationError.self) {
+            #expect(throws: IETF.RFC.`9557`.Validation.Error.self) {
                 try IETF.RFC.`9557`.Validation.validateTimeZoneName("Europe\\Paris")
             }
         }
 
         @Test
         func `Invalid: empty name`() {
-            #expect(throws: IETF.RFC.`9557`.Validation.ValidationError.self) {
+            #expect(throws: IETF.RFC.`9557`.Validation.Error.self) {
                 try IETF.RFC.`9557`.Validation.validateTimeZoneName("")
             }
         }

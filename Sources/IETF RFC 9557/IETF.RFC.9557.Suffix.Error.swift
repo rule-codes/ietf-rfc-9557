@@ -28,6 +28,31 @@ extension IETF.RFC.`9557`.Suffix {
     }
 }
 
+extension IETF.RFC.`9557`.Suffix.Error {
+    /// The suffix error for a tag that the suffix parser read.
+    init(_ error: IETF.RFC.`9557`.Suffix.Tag.Error) {
+        switch error {
+        case .emptyKey:
+            self = .invalidKey("")
+
+        case .invalidKey(let key):
+            self = .invalidKey(key)
+
+        case .emptyValues:
+            self = .invalidValue("")
+
+        case .invalidValue(let value):
+            self = .invalidValue(value)
+
+        case .experimentalKey(let key):
+            self = .experimentalTagInInterchange(key)
+
+        case .criticalTagNotSupported(let key):
+            self = .criticalTagNotSupported(key)
+        }
+    }
+}
+
 extension IETF.RFC.`9557`.Suffix.Error: CustomStringConvertible {
     public var description: String {
         switch self {
