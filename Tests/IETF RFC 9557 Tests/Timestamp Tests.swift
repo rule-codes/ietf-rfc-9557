@@ -1,3 +1,4 @@
+import Calendar_Gregorian
 import Binary
 import Testing
 
@@ -95,7 +96,7 @@ extension `IETF.RFC.9557.Timestamp Tests`.Test {
     struct Serialization {
         @Test
         func `Serialize without suffix`() throws {
-            let time = try Gregorian.DateTime(year: 1996, month: 12, day: 19, hour: 16, minute: 39, second: 57)
+            let time = try Calendar.Gregorian.DateTime(year: 1996, month: 12, day: 19, hour: 16, minute: 39, second: 57)
             let base = IETF.RFC.`3339`.DateTime(time: time, offset: .offset(seconds: -28800))
             let ts = IETF.RFC.`9557`.Timestamp(base: base)
 
@@ -105,7 +106,7 @@ extension `IETF.RFC.9557.Timestamp Tests`.Test {
 
         @Test
         func `Serialize with IANA time zone`() throws {
-            let time = try Gregorian.DateTime(year: 1996, month: 12, day: 19, hour: 16, minute: 39, second: 57)
+            let time = try Calendar.Gregorian.DateTime(year: 1996, month: 12, day: 19, hour: 16, minute: 39, second: 57)
             let base = IETF.RFC.`3339`.DateTime(time: time, offset: .offset(seconds: -28800))
             let suffix = try IETF.RFC.`9557`.Suffix(timeZone: .iana("America/Los_Angeles", critical: false))
             let ts = IETF.RFC.`9557`.Timestamp(base: base, suffix: suffix)
@@ -116,7 +117,7 @@ extension `IETF.RFC.9557.Timestamp Tests`.Test {
 
         @Test
         func `Serialize with critical time zone`() throws {
-            let time = try Gregorian.DateTime(year: 1996, month: 12, day: 19, hour: 16, minute: 39, second: 57)
+            let time = try Calendar.Gregorian.DateTime(year: 1996, month: 12, day: 19, hour: 16, minute: 39, second: 57)
             let base = IETF.RFC.`3339`.DateTime(time: time, offset: .offset(seconds: -28800))
             let suffix = try IETF.RFC.`9557`.Suffix(timeZone: .iana("America/Los_Angeles", critical: true))
             let ts = IETF.RFC.`9557`.Timestamp(base: base, suffix: suffix)
@@ -127,7 +128,7 @@ extension `IETF.RFC.9557.Timestamp Tests`.Test {
 
         @Test
         func `Serialize with calendar system`() throws {
-            let time = try Gregorian.DateTime(year: 2024, month: 1, day: 1, hour: 0, minute: 0, second: 0)
+            let time = try Calendar.Gregorian.DateTime(year: 2024, month: 1, day: 1, hour: 0, minute: 0, second: 0)
             let base = IETF.RFC.`3339`.DateTime(time: time, offset: .utc)
             let suffix = try IETF.RFC.`9557`.Suffix(
                 timeZone: .iana("Asia/Jerusalem", critical: false),

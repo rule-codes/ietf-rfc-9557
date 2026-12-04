@@ -16,6 +16,7 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/ietf-rfc", branch: "main"),
+        .package(url: "https://github.com/rule-codes/calendar", branch: "main", traits: ["Gregorian"]),
         .package(
             url: "https://github.com/rule-codes/standard-library-extensions",
             branch: "main"
@@ -47,6 +48,7 @@ let package = Package(
         .testTarget(
             name: "IETF RFC 9557 Tests",
             dependencies: [
+                .product(name: "Calendar Gregorian", package: "calendar"),
                 .target(name: "IETF RFC 9557"),
                 .product(name: "Binary", package: "binary"),
             ]
