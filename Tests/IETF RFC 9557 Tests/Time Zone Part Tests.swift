@@ -9,14 +9,14 @@ extension `Time Zone Part Tests` {
     struct `Time zone name parts` {
         @Test(arguments: ["America//New_York", "/UTC", "UTC/", "/"])
         func `an empty part is refused`(_ name: String) {
-            #expect(throws: IETF.RFC.`9557`.Validation.ValidationError.self) {
+            #expect(throws: IETF.RFC.`9557`.Validation.Error.self) {
                 try IETF.RFC.`9557`.Validation.validateTimeZoneName(name)
             }
         }
 
         @Test(arguments: ["1Europe", "Etc/-5", "Etc/+5", "America/9abc"])
         func `a part must start with a letter, a dot or an underscore`(_ name: String) {
-            #expect(throws: IETF.RFC.`9557`.Validation.ValidationError.self) {
+            #expect(throws: IETF.RFC.`9557`.Validation.Error.self) {
                 try IETF.RFC.`9557`.Validation.validateTimeZoneName(name)
             }
         }

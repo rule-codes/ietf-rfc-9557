@@ -7,27 +7,27 @@ extension IETF.RFC.`9557` {
 
 extension IETF.RFC.`9557`.Validation {
 
-    public static func validateSuffixKey(_ key: String) throws(ValidationError) {
+    public static func validateSuffixKey(_ key: String) throws(Error) {
         try validateSuffixKey([Byte](utf8: key))
     }
 
     @inlinable
     public static func validateSuffixKey<Bytes: Swift::Collection>(
         _ bytes: Bytes
-    ) throws(ValidationError)
+    ) throws(Error)
     where Bytes.Element == Byte {
         guard let first = bytes.first else {
-            throw ValidationError.invalidSuffixKey
+            throw Error.invalidSuffixKey
         }
 
         let firstCode: ASCII.Code
         do throws(ASCII.Code.Error) {
             firstCode = try ASCII.Code(first)
         } catch {
-            throw ValidationError.invalidSuffixKey
+            throw Error.invalidSuffixKey
         }
         guard firstCode.isLowercase || firstCode == ASCII.Code.underline else {
-            throw ValidationError.invalidSuffixKey
+            throw Error.invalidSuffixKey
         }
 
         for byte in bytes {
@@ -35,13 +35,13 @@ extension IETF.RFC.`9557`.Validation {
             do throws(ASCII.Code.Error) {
                 code = try ASCII.Code(byte)
             } catch {
-                throw ValidationError.invalidSuffixKey
+                throw Error.invalidSuffixKey
             }
             let valid =
                 code.isLowercase || code.isDigit || code == ASCII.Code.hyphen
                 || code == ASCII.Code.underline
             guard valid else {
-                throw ValidationError.invalidSuffixKey
+                throw Error.invalidSuffixKey
             }
         }
     }
@@ -60,17 +60,17 @@ extension IETF.RFC.`9557`.Validation {
 
 extension IETF.RFC.`9557`.Validation {
 
-    public static func validateSuffixValue(_ value: String) throws(ValidationError) {
+    public static func validateSuffixValue(_ value: String) throws(Error) {
         try validateSuffixValue([Byte](utf8: value))
     }
 
     @inlinable
     public static func validateSuffixValue<Bytes: Swift::Collection>(
         _ bytes: Bytes
-    ) throws(ValidationError)
+    ) throws(Error)
     where Bytes.Element == Byte {
         guard !bytes.isEmpty else {
-            throw ValidationError.invalidSuffixValue
+            throw Error.invalidSuffixValue
         }
 
         for byte in bytes {
@@ -78,10 +78,10 @@ extension IETF.RFC.`9557`.Validation {
             do throws(ASCII.Code.Error) {
                 code = try ASCII.Code(byte)
             } catch {
-                throw ValidationError.invalidSuffixValue
+                throw Error.invalidSuffixValue
             }
             guard code.isLetter || code.isDigit else {
-                throw ValidationError.invalidSuffixValue
+                throw Error.invalidSuffixValue
             }
         }
     }
@@ -89,17 +89,17 @@ extension IETF.RFC.`9557`.Validation {
 
 extension IETF.RFC.`9557`.Validation {
 
-    public static func validateTimeZoneName(_ name: String) throws(ValidationError) {
+    public static func validateTimeZoneName(_ name: String) throws(Error) {
         try validateTimeZoneName([Byte](utf8: name))
     }
 
     @inlinable
     public static func validateTimeZoneName<Bytes: Swift::Collection>(
         _ bytes: Bytes
-    ) throws(ValidationError)
+    ) throws(Error)
     where Bytes.Element == Byte {
         guard !bytes.isEmpty else {
-            throw ValidationError.invalidTimeZoneName
+            throw Error.invalidTimeZoneName
         }
 
         var partLength = 0
@@ -111,16 +111,16 @@ extension IETF.RFC.`9557`.Validation {
             do throws(ASCII.Code.Error) {
                 code = try ASCII.Code(byte)
             } catch {
-                throw ValidationError.invalidTimeZoneName
+                throw Error.invalidTimeZoneName
             }
 
             if code == ASCII.Code.solidus {
 
                 guard partLength > 0 else {
-                    throw ValidationError.invalidTimeZoneName
+                    throw Error.invalidTimeZoneName
                 }
                 if allDots && partLength > 0 && partLength <= 2 {
-                    throw ValidationError.invalidTimeZoneName
+                    throw Error.invalidTimeZoneName
                 }
                 partLength = 0
                 allDots = true
@@ -128,7 +128,7 @@ extension IETF.RFC.`9557`.Validation {
                 if partLength == 0,
                     !(code.isLetter || code == ASCII.Code.period || code == ASCII.Code.underline)
                 {
-                    throw ValidationError.invalidTimeZoneName
+                    throw Error.invalidTimeZoneName
                 }
                 partLength += 1
                 if code != ASCII.Code.period {
@@ -140,36 +140,36 @@ extension IETF.RFC.`9557`.Validation {
                     || code == ASCII.Code.underline || code == ASCII.Code.hyphen
                     || code == ASCII.Code.plus
                 guard valid else {
-                    throw ValidationError.invalidTimeZoneName
+                    throw Error.invalidTimeZoneName
                 }
             }
         }
 
         guard partLength > 0 else {
-            throw ValidationError.invalidTimeZoneName
+            throw Error.invalidTimeZoneName
         }
         if allDots && partLength <= 2 {
-            throw ValidationError.invalidTimeZoneName
+            throw Error.invalidTimeZoneName
         }
     }
 }
 
 extension IETF.RFC.`9557`.Validation {
 
-    public static func validateTimeZoneOffset(_ offset: String) throws(ValidationError) {
+    public static func validateTimeZoneOffset(_ offset: String) throws(Error) {
         try validateTimeZoneOffset([Byte](utf8: offset))
     }
 
     @inlinable
     public static func validateTimeZoneOffset<Bytes: Swift::Collection>(
         _ bytes: Bytes
-    ) throws(ValidationError)
+    ) throws(Error)
     where Bytes.Element == Byte {
         let codes: [ASCII.Code]
         do throws(ASCII.Code.Error) {
             codes = try bytes.map { byte throws(ASCII.Code.Error) in try ASCII.Code(byte) }
         } catch {
-            throw ValidationError.invalidTimeZoneOffset
+            throw Error.invalidTimeZoneOffset
         }
         guard codes.count == 6,
             codes[0] == ASCII.Code.plus || codes[0] == ASCII.Code.hyphen,
@@ -177,12 +177,12 @@ extension IETF.RFC.`9557`.Validation {
             let hourTens = ASCII.Decimal.value(codes[1]), let hourOnes = ASCII.Decimal.value(codes[2]),
             let minuteTens = ASCII.Decimal.value(codes[4]), let minuteOnes = ASCII.Decimal.value(codes[5])
         else {
-            throw ValidationError.invalidTimeZoneOffset
+            throw Error.invalidTimeZoneOffset
         }
         let hour = hourTens &* 10 &+ hourOnes
         let minute = minuteTens &* 10 &+ minuteOnes
         guard hour <= 23, minute <= 59 else {
-            throw ValidationError.invalidTimeZoneOffset
+            throw Error.invalidTimeZoneOffset
         }
     }
 }
