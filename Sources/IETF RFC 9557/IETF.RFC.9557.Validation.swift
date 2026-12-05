@@ -174,8 +174,8 @@ extension IETF.RFC.`9557`.Validation {
         guard codes.count == 6,
             codes[0] == ASCII.Code.plus || codes[0] == ASCII.Code.hyphen,
             codes[3] == ASCII.Code.colon,
-            let hourTens = codes[1].digitValue, let hourOnes = codes[2].digitValue,
-            let minuteTens = codes[4].digitValue, let minuteOnes = codes[5].digitValue
+            let hourTens = ASCII.Decimal.value(codes[1]), let hourOnes = ASCII.Decimal.value(codes[2]),
+            let minuteTens = ASCII.Decimal.value(codes[4]), let minuteOnes = ASCII.Decimal.value(codes[5])
         else {
             throw ValidationError.invalidTimeZoneOffset
         }
