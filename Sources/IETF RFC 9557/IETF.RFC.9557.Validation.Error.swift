@@ -6,7 +6,4 @@ extension IETF.RFC.`9557`.Validation {
         case invalidTimeZoneName
         case invalidTimeZoneOffset
     }
-
-    @available(*, deprecated, renamed: "Error")
-    public typealias ValidationError = IETF.RFC.`9557`.Validation.Error
 }
