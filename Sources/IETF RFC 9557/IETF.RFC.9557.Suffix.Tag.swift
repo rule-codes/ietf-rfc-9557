@@ -170,7 +170,7 @@ extension IETF.RFC.`9557`.Suffix.Tag: ASCII.Parseable {
         let vArr = Array(valueBytes)
         var values: [String] = []
         var vStart = 0
-        vArr.indices.forEach { vi in
+        for vi in vArr.indices {
             if vArr[vi] == ASCII.Code.hyphen {
                 values.append(String(ascii: vArr[vStart..<vi]))
                 vStart = vi &+ 1

@@ -229,7 +229,7 @@ extension IETF.RFC.`9557`.Suffix: ASCII.Parseable {
                 let vBytes = Array(valueBytes)
                 var values: [String] = []
                 var vStart = 0
-                vBytes.indices.forEach { vi in
+                for vi in vBytes.indices {
                     if vBytes[vi] == ASCII.Code.hyphen.byte {
                         values.append(String(decoding: vBytes[vStart..<vi], as: UTF8.self))
                         vStart = vi &+ 1
