@@ -1,6 +1,6 @@
 # ietf-rfc-9557
 
-Use this package when you need to read or write timestamps that carry a time zone name, a calendar or other tags in brackets after an RFC 3339 date-time, as in `1996-12-19T16:39:57-08:00[America/Los_Angeles][u-ca=hebrew]`. Start from `IETF.RFC.`9557`.Timestamp`, and from `IETF.RFC.`9557`.Suffix` for the bracketed part alone. If you only need plain RFC 3339 date-times, use swift-rfc-3339.
+Use this package when you need to read or write timestamps that carry a time zone name, a calendar or other tags in brackets after an RFC 3339 date-time, as in `1996-12-19T16:39:57-08:00[America/Los_Angeles][u-ca=hebrew]`. Start from `IETF.RFC.`9557`.Timestamp`, and from `IETF.RFC.`9557`.Suffix` for the bracketed part alone. If you only need plain RFC 3339 date-times, use ietf-rfc-3339.
 
 ## Laws
 
