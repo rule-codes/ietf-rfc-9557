@@ -2,7 +2,7 @@ public import ASCII
 
 extension IETF.RFC.`9557` {
 
-    public enum Validation {}
+    @frozen public enum Validation {}
 }
 
 extension IETF.RFC.`9557`.Validation {

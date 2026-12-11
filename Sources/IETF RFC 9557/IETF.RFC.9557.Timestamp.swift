@@ -3,7 +3,7 @@ public import Binary
 
 extension IETF.RFC.`9557` {
 
-    public struct Timestamp: Sendable, Codable {
+    @frozen public struct Timestamp: Sendable, Codable {
 
         public let base: IETF.RFC.`3339`.DateTime
 

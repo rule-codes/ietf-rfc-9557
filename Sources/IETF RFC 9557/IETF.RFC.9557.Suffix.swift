@@ -3,7 +3,7 @@ public import Binary
 
 extension IETF.RFC.`9557` {
 
-    public struct Suffix: Sendable, Codable {
+    @frozen public struct Suffix: Sendable, Codable {
 
         public let timeZone: TimeZone?
 

@@ -1,6 +1,6 @@
 extension IETF.RFC.`9557`.Suffix.Tag {
 
-    public enum Error: Swift::Error, Sendable, Equatable {
+    @frozen public enum Error: Swift::Error, Sendable, Equatable {
 
         case emptyKey
 

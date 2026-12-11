@@ -3,7 +3,7 @@ public import Binary
 
 extension IETF.RFC.`9557`.Suffix {
 
-    public struct Tag: Sendable, Codable {
+    @frozen public struct Tag: Sendable, Codable {
 
         public let key: String
 

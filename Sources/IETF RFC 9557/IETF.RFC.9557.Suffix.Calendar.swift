@@ -1,6 +1,6 @@
 extension IETF.RFC.`9557`.Suffix {
 
-    public struct Calendar: Sendable, Codable, Hashable {
+    @frozen public struct Calendar: Sendable, Codable, Hashable {
 
         public let identifier: String
 

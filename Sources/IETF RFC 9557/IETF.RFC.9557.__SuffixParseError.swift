@@ -1,4 +1,4 @@
-public enum __SuffixParseError: Swift::Error, Sendable, Equatable {
+@frozen public enum __SuffixParseError: Swift::Error, Sendable, Equatable {
 
     case expectedOpenBracket
 

@@ -1,6 +1,6 @@
 extension IETF.RFC.`9557`.Timestamp {
 
-    public enum Error: Swift::Error, Sendable, Equatable {
+    @frozen public enum Error: Swift::Error, Sendable, Equatable {
 
         case empty
 

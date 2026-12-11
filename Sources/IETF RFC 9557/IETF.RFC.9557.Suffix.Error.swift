@@ -1,6 +1,6 @@
 extension IETF.RFC.`9557`.Suffix {
 
-    public enum Error: Swift::Error, Sendable, Equatable {
+    @frozen public enum Error: Swift::Error, Sendable, Equatable {
 
         case empty
 
@@ -29,7 +29,6 @@ extension IETF.RFC.`9557`.Suffix {
 }
 
 extension IETF.RFC.`9557`.Suffix.Error {
-    /// The suffix error for a tag that the suffix parser read.
     init(_ error: IETF.RFC.`9557`.Suffix.Tag.Error) {
         switch error {
         case .emptyKey:

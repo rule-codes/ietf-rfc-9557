@@ -1,5 +1,5 @@
 extension IETF.RFC.`9557`.Suffix.Parse {
-    public struct Annotation: Sendable {
+    @frozen public struct Annotation: Sendable {
 
         public let critical: Bool
 
