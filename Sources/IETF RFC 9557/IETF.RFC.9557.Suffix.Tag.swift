@@ -109,74 +109,74 @@ extension IETF.RFC.`9557`.Suffix.Tag: ASCII.Serializable, Binary.Serializable {
 extension IETF.RFC.`9557`.Suffix.Tag: ASCII.Parseable {
 
     public init(_ string: some StringProtocol) throws(Error) {
-        try self.init(ascii: string.utf8.map(Byte.init(bitPattern:)))
+        try self.init(ascii: string.utf8.lazy.map(Byte.init(bitPattern:)))
     }
 
+    @inlinable
     public init<Bytes: Swift::Collection>(ascii bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
         guard !bytes.isEmpty else {
             throw Error.emptyKey
         }
 
-        let arr: [ASCII.Code]
-        do throws(ASCII.Code.Error) {
-            arr = try bytes.map { byte throws(ASCII.Code.Error) in try ASCII.Code(byte) }
-        } catch {
-            throw Error.invalidKey(String(decoding: bytes, as: UTF8.self))
+        var last = bytes.startIndex
+        var index = bytes.startIndex
+        while index < bytes.endIndex {
+            do throws(ASCII.Code.Error) {
+                _ = try ASCII.Code(bytes[index])
+            } catch {
+                throw Error.invalidKey(String(decoding: bytes, as: UTF8.self))
+            }
+            last = index
+            index = bytes.index(after: index)
         }
 
-        var startIdx = 0
-        var endIdx = arr.count
-
-        if arr.first == ASCII.Code.leftSquareBracket {
-            startIdx = 1
+        var start = bytes.startIndex
+        var end = bytes.endIndex
+        if bytes[start] == ASCII.Code.leftSquareBracket.byte {
+            start = bytes.index(after: start)
         }
-        if arr.last == ASCII.Code.rightSquareBracket {
-            endIdx = arr.endIndex - 1
+        if bytes[last] == ASCII.Code.rightSquareBracket.byte {
+            end = last
         }
 
-        guard startIdx < endIdx else {
+        guard start < end else {
             throw Error.emptyKey
         }
 
-        let content = arr[startIdx..<endIdx]
-        guard let firstByte = content.first else {
-            throw Error.emptyKey
-        }
-        let critical = firstByte == ASCII.Code.exclamationPoint
-        let actualStart = critical ? startIdx + 1 : startIdx
-        let actualContent = arr[actualStart..<endIdx]
+        let critical = bytes[start] == ASCII.Code.exclamationPoint.byte
+        let keyStart = critical ? bytes.index(after: start) : start
 
-        var equalsIdx: Int? = nil
-        for i in actualContent.indices {
-            if actualContent[i] == ASCII.Code.equalsSign {
-                equalsIdx = i
+        var equals: Bytes.Index? = nil
+        index = keyStart
+        while index < end {
+            if bytes[index] == ASCII.Code.equalsSign.byte {
+                equals = index
                 break
             }
+            index = bytes.index(after: index)
         }
 
-        guard let eqIdx = equalsIdx else {
+        guard let equals else {
             throw Error.emptyKey
         }
 
-        let keyBytes = actualContent[actualStart..<eqIdx]
-        let valueBytes = actualContent[(eqIdx + 1)..<endIdx]
-
-        guard !keyBytes.isEmpty else {
+        guard keyStart < equals else {
             throw Error.emptyKey
         }
 
-        let key = String(ascii: keyBytes)
-        let vArr = Array(valueBytes)
+        let key = String(decoding: bytes[keyStart..<equals], as: UTF8.self)
         var values: [String] = []
-        var vStart = 0
-        for vi in vArr.indices {
-            if vArr[vi] == ASCII.Code.hyphen {
-                values.append(String(ascii: vArr[vStart..<vi]))
-                vStart = vi &+ 1
+        var valueStart = bytes.index(after: equals)
+        index = valueStart
+        while index < end {
+            if bytes[index] == ASCII.Code.hyphen.byte {
+                values.append(String(decoding: bytes[valueStart..<index], as: UTF8.self))
+                valueStart = bytes.index(after: index)
             }
+            index = bytes.index(after: index)
         }
-        values.append(String(ascii: vArr[vStart..<vArr.count]))
+        values.append(String(decoding: bytes[valueStart..<end], as: UTF8.self))
 
         try self.init(key: key, values: values, critical: critical)
     }

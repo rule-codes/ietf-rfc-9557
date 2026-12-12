@@ -6,6 +6,7 @@ extension IETF.RFC.`9557`.Suffix {
 
         public let isCritical: Bool
 
+        @usableFromInline
         init(__unchecked: Void, identifier: String, isCritical: Bool) {
             self.identifier = identifier
             self.isCritical = isCritical

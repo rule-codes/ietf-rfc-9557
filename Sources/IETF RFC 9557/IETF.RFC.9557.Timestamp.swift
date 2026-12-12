@@ -9,7 +9,8 @@ extension IETF.RFC.`9557` {
 
         public let suffix: Suffix?
 
-        private init(__unchecked: Void, base: IETF.RFC.`3339`.DateTime, suffix: Suffix?) {
+        @usableFromInline
+        init(__unchecked: Void, base: IETF.RFC.`3339`.DateTime, suffix: Suffix?) {
             self.base = base
             self.suffix = suffix
         }
@@ -59,9 +60,10 @@ extension IETF.RFC.`9557`.Timestamp: ASCII.Serializable, Binary.Serializable {
 extension IETF.RFC.`9557`.Timestamp: ASCII.Parseable {
 
     public init(_ string: some StringProtocol) throws(Error) {
-        try self.init(ascii: string.utf8.map(Byte.init(bitPattern:)))
+        try self.init(ascii: string.utf8.lazy.map(Byte.init(bitPattern:)))
     }
 
+    @inlinable
     public init<Bytes: Swift::Collection>(ascii bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
         guard !bytes.isEmpty else {

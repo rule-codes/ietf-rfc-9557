@@ -29,6 +29,7 @@ extension IETF.RFC.`9557`.Suffix {
 }
 
 extension IETF.RFC.`9557`.Suffix.Error {
+    @usableFromInline
     init(_ error: IETF.RFC.`9557`.Suffix.Tag.Error) {
         switch error {
         case .emptyKey:

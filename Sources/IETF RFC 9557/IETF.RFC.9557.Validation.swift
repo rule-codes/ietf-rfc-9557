@@ -8,7 +8,7 @@ extension IETF.RFC.`9557` {
 extension IETF.RFC.`9557`.Validation {
 
     public static func validateSuffixKey(_ key: String) throws(Error) {
-        try validateSuffixKey([Byte](utf8: key))
+        try validateSuffixKey(key.utf8.lazy.map(Byte.init(bitPattern:)))
     }
 
     @inlinable
@@ -61,7 +61,7 @@ extension IETF.RFC.`9557`.Validation {
 extension IETF.RFC.`9557`.Validation {
 
     public static func validateSuffixValue(_ value: String) throws(Error) {
-        try validateSuffixValue([Byte](utf8: value))
+        try validateSuffixValue(value.utf8.lazy.map(Byte.init(bitPattern:)))
     }
 
     @inlinable
@@ -90,7 +90,7 @@ extension IETF.RFC.`9557`.Validation {
 extension IETF.RFC.`9557`.Validation {
 
     public static func validateTimeZoneName(_ name: String) throws(Error) {
-        try validateTimeZoneName([Byte](utf8: name))
+        try validateTimeZoneName(name.utf8.lazy.map(Byte.init(bitPattern:)))
     }
 
     @inlinable
@@ -157,7 +157,7 @@ extension IETF.RFC.`9557`.Validation {
 extension IETF.RFC.`9557`.Validation {
 
     public static func validateTimeZoneOffset(_ offset: String) throws(Error) {
-        try validateTimeZoneOffset([Byte](utf8: offset))
+        try validateTimeZoneOffset(offset.utf8.lazy.map(Byte.init(bitPattern:)))
     }
 
     @inlinable
@@ -165,22 +165,45 @@ extension IETF.RFC.`9557`.Validation {
         _ bytes: Bytes
     ) throws(Error)
     where Bytes.Element == Byte {
-        let codes: [ASCII.Code]
-        do throws(ASCII.Code.Error) {
-            codes = try bytes.map { byte throws(ASCII.Code.Error) in try ASCII.Code(byte) }
-        } catch {
+        var position = 0
+        var hour = 0
+        var minute = 0
+        for byte in bytes {
+            let code: ASCII.Code
+            do throws(ASCII.Code.Error) {
+                code = try ASCII.Code(byte)
+            } catch {
+                throw Error.invalidTimeZoneOffset
+            }
+            switch position {
+            case 0:
+                guard code == ASCII.Code.plus || code == ASCII.Code.hyphen else {
+                    throw Error.invalidTimeZoneOffset
+                }
+
+            case 3:
+                guard code == ASCII.Code.colon else {
+                    throw Error.invalidTimeZoneOffset
+                }
+
+            case 1, 2, 4, 5:
+                guard let digit = ASCII.Decimal.value(code) else {
+                    throw Error.invalidTimeZoneOffset
+                }
+                if position < 3 {
+                    hour = hour &* 10 &+ Int(digit)
+                } else {
+                    minute = minute &* 10 &+ Int(digit)
+                }
+
+            default:
+                throw Error.invalidTimeZoneOffset
+            }
+            position &+= 1
+        }
+        guard position == 6 else {
             throw Error.invalidTimeZoneOffset
         }
-        guard codes.count == 6,
-            codes[0] == ASCII.Code.plus || codes[0] == ASCII.Code.hyphen,
-            codes[3] == ASCII.Code.colon,
-            let hourTens = ASCII.Decimal.value(codes[1]), let hourOnes = ASCII.Decimal.value(codes[2]),
-            let minuteTens = ASCII.Decimal.value(codes[4]), let minuteOnes = ASCII.Decimal.value(codes[5])
-        else {
-            throw Error.invalidTimeZoneOffset
-        }
-        let hour = hourTens &* 10 &+ hourOnes
-        let minute = minuteTens &* 10 &+ minuteOnes
         guard hour <= 23, minute <= 59 else {
             throw Error.invalidTimeZoneOffset
         }

@@ -11,7 +11,8 @@ extension IETF.RFC.`9557` {
 
         public let tags: [Suffix.Tag]
 
-        private init(__unchecked: Void, timeZone: TimeZone?, calendar: Calendar?, tags: [Suffix.Tag]) {
+        @usableFromInline
+        init(__unchecked: Void, timeZone: TimeZone?, calendar: Calendar?, tags: [Suffix.Tag]) {
             self.timeZone = timeZone
             self.calendar = calendar
             self.tags = tags
@@ -29,10 +30,10 @@ extension IETF.RFC.`9557`.Suffix {
         if let timeZone {
             try Self.validate(timeZone)
         }
-        var seenKeys: Set<String> = ["u-ca"]
-        for tag in tags {
-            guard seenKeys.insert(tag.key).inserted else {
-                throw Error.duplicateKey(tag.key)
+        for index in tags.indices {
+            let key = tags[index].key
+            guard key != "u-ca", !tags[..<index].contains(where: { $0.key == key }) else {
+                throw Error.duplicateKey(key)
             }
         }
         self.init(__unchecked: (), timeZone: timeZone, calendar: calendar, tags: tags)
@@ -132,9 +133,10 @@ extension IETF.RFC.`9557`.Suffix: ASCII.Serializable, Binary.Serializable {
 extension IETF.RFC.`9557`.Suffix: ASCII.Parseable {
 
     public init(_ string: some StringProtocol) throws(Error) {
-        try self.init(ascii: string.utf8.map(Byte.init(bitPattern:)))
+        try self.init(ascii: string.utf8.lazy.map(Byte.init(bitPattern:)))
     }
 
+    @inlinable
     public init<Bytes: Swift::Collection>(ascii bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
         guard !bytes.isEmpty else {
