@@ -10,7 +10,9 @@
         @Test
         func `IETF.RFC.9557.Suffix.init(ascii:) keeps the refused input in its error`() {
             Self.record("IETF.RFC.`9557`.Suffix.init(ascii:)", expected: 1) {
-                Benchmark.consume(try? IETF.RFC.`9557`.Suffix(ascii: Self.unbracketed))
+                do throws(IETF.RFC.`9557`.Suffix.Error) {
+                    Benchmark.consume(try IETF.RFC.`9557`.Suffix(ascii: Self.unbracketed))
+                } catch {}
             }
         }
 
@@ -24,7 +26,9 @@
         @Test
         func `IETF.RFC.9557.Timestamp.init(ascii:) carries the RFC 3339 parse and its error`() {
             Self.record("IETF.RFC.`9557`.Timestamp.init(ascii:)", expected: 3) {
-                Benchmark.consume(try? IETF.RFC.`9557`.Timestamp(ascii: Self.unbracketed))
+                do throws(IETF.RFC.`9557`.Timestamp.Error) {
+                    Benchmark.consume(try IETF.RFC.`9557`.Timestamp(ascii: Self.unbracketed))
+                } catch {}
             }
         }
 
