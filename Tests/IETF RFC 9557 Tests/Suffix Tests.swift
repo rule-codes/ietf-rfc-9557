@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 
 @testable import IETF_RFC_9557
@@ -278,6 +279,45 @@ extension `IETF.RFC.9557.Suffix Tests`.Test {
         func `a critical registered key is accepted`() throws {
             let tag = try IETF.RFC.`9557`.Suffix.Tag(key: "u-ca", values: ["hebrew"], critical: true)
             #expect(tag.critical)
+        }
+    }
+}
+
+extension `IETF.RFC.9557.Suffix Tests` {
+    @Suite
+    struct `Decoding rejects octets of 0x80 or more` {
+        private func decode<T: Decodable>(_ type: T.Type, _ json: String) throws -> T {
+            try JSONDecoder().decode(type, from: Data(json.utf8))
+        }
+
+        @Test
+        func `Calendar`() {
+            #expect(throws: DecodingError.self) {
+                try decode(
+                    IETF.RFC.`9557`.Suffix.Calendar.self,
+                    #"{"identifier":"caf\u00E9","isCritical":false}"#
+                )
+            }
+        }
+
+        @Test
+        func `Tag`() {
+            #expect(throws: DecodingError.self) {
+                try decode(
+                    IETF.RFC.`9557`.Suffix.Tag.self,
+                    #"{"key":"knort","values":["\u00FF"],"critical":false}"#
+                )
+            }
+        }
+
+        @Test
+        func `Suffix time zone`() {
+            #expect(throws: DecodingError.self) {
+                try decode(
+                    IETF.RFC.`9557`.Suffix.self,
+                    #"{"timeZone":{"iana":{"_0":"Europe\/Z\u00FCrich","critical":false}},"tags":[]}"#
+                )
+            }
         }
     }
 }

@@ -52,6 +52,31 @@ extension IETF.RFC.`9557`.Suffix {
     }
 }
 
+extension IETF.RFC.`9557`.Suffix.Tag {
+    private enum CodingKeys: String, CodingKey {
+        case key, values, critical
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        do {
+            try self.init(
+                key: container.decode(String.self, forKey: .key),
+                values: container.decode([String].self, forKey: .values),
+                critical: container.decode(Bool.self, forKey: .critical)
+            )
+        } catch let error as DecodingError {
+            throw error
+        } catch {
+            throw DecodingError.dataCorruptedError(
+                forKey: .key,
+                in: container,
+                debugDescription: "Tag is not valid: \(error)"
+            )
+        }
+    }
+}
+
 extension IETF.RFC.`9557`.Suffix.Tag: Hashable {}
 
 extension IETF.RFC.`9557`.Suffix.Tag: ASCII.Serializable, Binary.Serializable {

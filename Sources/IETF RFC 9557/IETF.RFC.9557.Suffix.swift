@@ -39,6 +39,32 @@ extension IETF.RFC.`9557`.Suffix {
         self.init(__unchecked: (), timeZone: timeZone, calendar: calendar, tags: tags)
     }
 
+    private enum CodingKeys: String, CodingKey {
+        case timeZone, calendar, tags
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        do {
+            try self.init(
+                timeZone: container.decodeIfPresent(
+                    IETF.RFC.`9557`.TimeZone.self,
+                    forKey: .timeZone
+                ),
+                calendar: container.decodeIfPresent(Calendar.self, forKey: .calendar),
+                tags: container.decode([Tag].self, forKey: .tags)
+            )
+        } catch let error as DecodingError {
+            throw error
+        } catch {
+            throw DecodingError.dataCorruptedError(
+                forKey: .timeZone,
+                in: container,
+                debugDescription: "Suffix is not valid: \(error)"
+            )
+        }
+    }
+
     private static func validate(_ timeZone: IETF.RFC.`9557`.TimeZone) throws(Error) {
         switch timeZone {
         case .offset(let offset, _):
