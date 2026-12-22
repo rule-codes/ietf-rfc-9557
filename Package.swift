@@ -17,10 +17,6 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/rule-codes/ietf-rfc", branch: "main"),
         .package(url: "https://github.com/rule-codes/calendar", branch: "main", traits: ["Gregorian"]),
-        .package(
-            url: "https://github.com/rule-codes/standard-library-extensions",
-            branch: "main"
-        ),
         .package(url: "https://github.com/rule-codes/ietf-rfc-3339", branch: "main"),
         .package(
             url: "https://github.com/rule-codes/parser",
@@ -35,10 +31,6 @@ let package = Package(
             name: "IETF RFC 9557",
             dependencies: [
                 .product(name: "IETF RFC", package: "ietf-rfc"),
-                .product(
-                    name: "Standard Library Extensions",
-                    package: "standard-library-extensions"
-                ),
                 .product(name: "IETF RFC 3339", package: "ietf-rfc-3339"),
                 .product(name: "Parser", package: "parser"),
                 .product(name: "ASCII", package: "ascii"),
