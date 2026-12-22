@@ -3,7 +3,7 @@ public import Binary
 
 extension IETF.RFC.`9557` {
 
-    @frozen public struct Suffix: Sendable, Codable {
+    @frozen public struct Suffix: Codable {
 
         public let timeZone: TimeZone?
 
@@ -240,60 +240,28 @@ extension IETF.RFC.`9557`.Suffix: ASCII.Parseable {
                 }
 
                 let key = String(decoding: keyBytes, as: UTF8.self)
+                let values = valueBytes.split(
+                    separator: ASCII.Code.hyphen.byte,
+                    omittingEmptySubsequences: false
+                ).map { String(decoding: $0, as: UTF8.self) }
 
-                do throws(IETF.RFC.`9557`.Validation.Error) {
-                    try IETF.RFC.`9557`.Validation.validateSuffixKey(key)
+                let tag: IETF.RFC.`9557`.Suffix.Tag
+                do throws(IETF.RFC.`9557`.Suffix.Tag.Error) {
+                    tag = try IETF.RFC.`9557`.Suffix.Tag(key: key, values: values, critical: critical)
                 } catch {
-                    throw Error.invalidKey(key)
-                }
-
-                if IETF.RFC.`9557`.Validation.isExperimentalKey(key) {
-                    if critical {
+                    if critical, case .experimentalKey = error {
                         throw Error.criticalExperimentalTag(key)
                     }
-                    throw Error.experimentalTagInInterchange(key)
-                }
-
-                let vBytes = Array(valueBytes)
-                var values: [String] = []
-                var vStart = 0
-                for vi in vBytes.indices {
-                    if vBytes[vi] == ASCII.Code.hyphen.byte {
-                        values.append(String(decoding: vBytes[vStart..<vi], as: UTF8.self))
-                        vStart = vi &+ 1
-                    }
-                }
-                values.append(String(decoding: vBytes[vStart..<vBytes.count], as: UTF8.self))
-
-                for value in values {
-                    do throws(IETF.RFC.`9557`.Validation.Error) {
-                        try IETF.RFC.`9557`.Validation.validateSuffixValue(value)
-                    } catch {
-                        throw Error.invalidValue(value)
-                    }
+                    throw Error(error)
                 }
 
                 if key == "u-ca" {
                     if calendar == nil, let identifier = values.first {
                         calendar = try critical ? Calendar.critical(identifier) : Calendar(identifier)
                     }
-
-                } else {
-
-                    if critical && !IETF.RFC.`9557`.Validation.isRegisteredKey(key) {
-                        throw Error.criticalTagNotSupported(key)
-                    }
-
-                    if !seenKeys.contains(key) {
-                        do throws(IETF.RFC.`9557`.Suffix.Tag.Error) {
-                            tags.append(
-                                try IETF.RFC.`9557`.Suffix.Tag(key: key, values: values, critical: critical)
-                            )
-                        } catch {
-                            throw Error(error)
-                        }
-                        seenKeys.insert(key)
-                    }
+                } else if !seenKeys.contains(key) {
+                    tags.append(tag)
+                    seenKeys.insert(key)
                 }
             } else {
 
@@ -356,9 +324,6 @@ extension IETF.RFC.`9557`.Suffix: CustomStringConvertible {
 extension IETF.RFC.`9557`.Suffix {
 
     public var hasCriticalComponents: Bool {
-        if timeZone?.isCritical == true || calendar?.isCritical == true {
-            return true
-        }
-        return tags.contains { $0.critical }
+        timeZone?.isCritical == true || calendar?.isCritical == true
     }
 }

@@ -51,11 +51,6 @@ extension IETF.RFC.`9557`.Validation {
         key.hasPrefix("_")
     }
 
-    @_transparent
-    public static func isExperimentalKey<Bytes: Swift::Collection>(_ bytes: Bytes) -> Bool
-    where Bytes.Element == Byte {
-        bytes.first.map { $0 == ASCII.Code.underline.byte } ?? false
-    }
 }
 
 extension IETF.RFC.`9557`.Validation {

@@ -28,16 +28,9 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 ### IETF_RFC_9557
 
 - `IETF.RFC.9557` (enum)
-- `IETF.RFC.9557.Parse` (enum)
 - `IETF.RFC.9557.Suffix` (struct)
 - `IETF.RFC.9557.Suffix.Calendar` (struct)
 - `IETF.RFC.9557.Suffix.Error` (enum)
-- `IETF.RFC.9557.Suffix.Parse` (struct)
-- `IETF.RFC.9557.Suffix.Parse.Annotation` (struct)
-- `IETF.RFC.9557.Suffix.Parse.Body` (typealias)
-- `IETF.RFC.9557.Suffix.Parse.Error` (typealias)
-- `IETF.RFC.9557.Suffix.Parse.Failure` (typealias)
-- `IETF.RFC.9557.Suffix.Parse.Output` (typealias)
 - `IETF.RFC.9557.Suffix.RawValue` (typealias)
 - `IETF.RFC.9557.Suffix.Tag` (struct)
 - `IETF.RFC.9557.Suffix.Tag.Error` (enum)
