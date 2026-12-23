@@ -3,7 +3,7 @@ public import Binary
 
 extension IETF.RFC.`9557`.Suffix {
 
-    @frozen public struct Tag: Codable {
+    @frozen public struct Tag {
 
         public let key: String
 
@@ -48,31 +48,6 @@ extension IETF.RFC.`9557`.Suffix {
             self.key = key
             self.values = values
             self.critical = critical
-        }
-    }
-}
-
-extension IETF.RFC.`9557`.Suffix.Tag {
-    private enum CodingKeys: String, CodingKey {
-        case key, values, critical
-    }
-
-    public init(from decoder: any Decoder) throws {
-        let container = try decoder.container(keyedBy: CodingKeys.self)
-        do {
-            try self.init(
-                key: container.decode(String.self, forKey: .key),
-                values: container.decode([String].self, forKey: .values),
-                critical: container.decode(Bool.self, forKey: .critical)
-            )
-        } catch let error as DecodingError {
-            throw error
-        } catch {
-            throw DecodingError.dataCorruptedError(
-                forKey: .key,
-                in: container,
-                debugDescription: "Tag is not valid: \(error)"
-            )
         }
     }
 }

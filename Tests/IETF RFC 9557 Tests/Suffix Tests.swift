@@ -1,4 +1,3 @@
-import Foundation
 import Testing
 
 @testable import IETF_RFC_9557
@@ -285,38 +284,25 @@ extension `IETF.RFC.9557.Suffix Tests`.Test {
 
 extension `IETF.RFC.9557.Suffix Tests` {
     @Suite
-    struct `Decoding rejects octets of 0x80 or more` {
-        private func decode<T: Decodable>(_ type: T.Type, _ json: String) throws -> T {
-            try JSONDecoder().decode(type, from: Data(json.utf8))
-        }
-
+    struct `Initializers reject octets of 0x80 or more` {
         @Test
         func `Calendar`() {
-            #expect(throws: DecodingError.self) {
-                try decode(
-                    IETF.RFC.`9557`.Suffix.Calendar.self,
-                    #"{"identifier":"caf\u00E9","isCritical":false}"#
-                )
+            #expect(throws: IETF.RFC.`9557`.Suffix.Error.invalidValue("caf\u{E9}")) {
+                try IETF.RFC.`9557`.Suffix.Calendar("caf\u{E9}")
             }
         }
 
         @Test
         func `Tag`() {
-            #expect(throws: DecodingError.self) {
-                try decode(
-                    IETF.RFC.`9557`.Suffix.Tag.self,
-                    #"{"key":"knort","values":["\u00FF"],"critical":false}"#
-                )
+            #expect(throws: IETF.RFC.`9557`.Suffix.Tag.Error.invalidValue("\u{FF}")) {
+                try IETF.RFC.`9557`.Suffix.Tag(key: "knort", values: ["\u{FF}"], critical: false)
             }
         }
 
         @Test
         func `Suffix time zone`() {
-            #expect(throws: DecodingError.self) {
-                try decode(
-                    IETF.RFC.`9557`.Suffix.self,
-                    #"{"timeZone":{"iana":{"_0":"Europe\/Z\u00FCrich","critical":false}},"tags":[]}"#
-                )
+            #expect(throws: IETF.RFC.`9557`.Suffix.Error.invalidTimeZoneName("Europe/Z\u{FC}rich")) {
+                try IETF.RFC.`9557`.Suffix(timeZone: .iana("Europe/Z\u{FC}rich", critical: false))
             }
         }
     }

@@ -1,6 +1,6 @@
 extension IETF.RFC.`9557` {
 
-    @frozen public enum TimeZone: Codable, Hashable {
+    @frozen public enum TimeZone: Hashable {
 
         case iana(String, critical: Bool)
 

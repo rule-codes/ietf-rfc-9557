@@ -1,6 +1,6 @@
 extension IETF.RFC.`9557`.Suffix {
 
-    @frozen public struct Calendar: Codable, Hashable {
+    @frozen public struct Calendar: Hashable {
 
         public let identifier: String
 
@@ -28,26 +28,6 @@ extension IETF.RFC.`9557`.Suffix.Calendar {
     public static func critical(_ identifier: String) throws(IETF.RFC.`9557`.Suffix.Error) -> Self {
         let elective = try Self(identifier)
         return Self(__unchecked: (), identifier: elective.identifier, isCritical: true)
-    }
-
-    private enum CodingKeys: String, CodingKey {
-        case identifier, isCritical
-    }
-
-    public init(from decoder: any Decoder) throws {
-        let container = try decoder.container(keyedBy: CodingKeys.self)
-        let identifier = try container.decode(String.self, forKey: .identifier)
-        let isCritical = try container.decode(Bool.self, forKey: .isCritical)
-        do throws(IETF.RFC.`9557`.Validation.Error) {
-            try IETF.RFC.`9557`.Validation.validateSuffixValue(identifier)
-        } catch {
-            throw DecodingError.dataCorruptedError(
-                forKey: .identifier,
-                in: container,
-                debugDescription: "Calendar identifier is not ASCII-valid"
-            )
-        }
-        self.init(__unchecked: (), identifier: identifier, isCritical: isCritical)
     }
 }
 
