@@ -171,10 +171,12 @@ extension `IETF.RFC.9557.Timestamp Tests`.Test {
         }
 
         @Test
-        func `Leap second with suffix is refused`() {
-            #expect(throws: IETF.RFC.`9557`.Timestamp.Error.invalidBase("1990-12-31T23:59:60Z")) {
-                _ = try IETF.RFC.`9557`.Timestamp("1990-12-31T23:59:60Z[UTC]")
-            }
+        func `Leap second with suffix is read and written`() throws {
+            let input = "1990-12-31T23:59:60Z[UTC]"
+            let ts = try IETF.RFC.`9557`.Timestamp(input)
+
+            #expect(ts.base.isLeapSecond)
+            #expect(ts.description == input)
         }
 
         @Test
