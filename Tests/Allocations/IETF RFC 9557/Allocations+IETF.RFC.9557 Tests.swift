@@ -11,7 +11,7 @@
     extension Allocations {
         static let unbracketed: [Byte] = [Byte(bitPattern: 1)]
 
-        static let dateTime = IETF.RFC.`3339`.DateTime(
+        static let dateTime = try IETF.RFC.`3339`.DateTime(
             time: Calendar.Moment<Calendar.Gregorian.Date>(
                 date: Calendar.Gregorian.Year.Month(year: Calendar.Gregorian.Year(rawValue: 2026), month: .january).first
             )
