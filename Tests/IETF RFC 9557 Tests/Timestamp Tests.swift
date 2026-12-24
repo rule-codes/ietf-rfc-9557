@@ -15,7 +15,7 @@ extension `IETF.RFC.9557.Timestamp Tests` {
             let ts = try IETF.RFC.`9557`.Timestamp(input)
 
             #expect(ts.base.time.year == 1996)
-            #expect(ts.base.offset == .offset(seconds: -28800))
+            #expect(try ts.base.offset == .init(seconds: -28800))
             #expect(ts.suffix == nil)
         }
 
@@ -97,7 +97,7 @@ extension `IETF.RFC.9557.Timestamp Tests`.Test {
         @Test
         func `Serialize without suffix`() throws {
             let time = try Calendar.Gregorian.Moment(year: 1996, month: 12, day: 19, hour: 16, minute: 39, second: 57)
-            let base = IETF.RFC.`3339`.DateTime(time: time, offset: .offset(seconds: -28800))
+            let base = IETF.RFC.`3339`.DateTime(time: time, offset: try .init(seconds: -28800))
             let ts = IETF.RFC.`9557`.Timestamp(base: base)
 
             let formatted = String(ts)
@@ -107,7 +107,7 @@ extension `IETF.RFC.9557.Timestamp Tests`.Test {
         @Test
         func `Serialize with IANA time zone`() throws {
             let time = try Calendar.Gregorian.Moment(year: 1996, month: 12, day: 19, hour: 16, minute: 39, second: 57)
-            let base = IETF.RFC.`3339`.DateTime(time: time, offset: .offset(seconds: -28800))
+            let base = IETF.RFC.`3339`.DateTime(time: time, offset: try .init(seconds: -28800))
             let suffix = try IETF.RFC.`9557`.Suffix(timeZone: .iana("America/Los_Angeles", critical: false))
             let ts = IETF.RFC.`9557`.Timestamp(base: base, suffix: suffix)
 
@@ -118,7 +118,7 @@ extension `IETF.RFC.9557.Timestamp Tests`.Test {
         @Test
         func `Serialize with critical time zone`() throws {
             let time = try Calendar.Gregorian.Moment(year: 1996, month: 12, day: 19, hour: 16, minute: 39, second: 57)
-            let base = IETF.RFC.`3339`.DateTime(time: time, offset: .offset(seconds: -28800))
+            let base = IETF.RFC.`3339`.DateTime(time: time, offset: try .init(seconds: -28800))
             let suffix = try IETF.RFC.`9557`.Suffix(timeZone: .iana("America/Los_Angeles", critical: true))
             let ts = IETF.RFC.`9557`.Timestamp(base: base, suffix: suffix)
 
