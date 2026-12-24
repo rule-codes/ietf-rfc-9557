@@ -59,6 +59,7 @@ extension IETF.RFC.`9557`.Timestamp: ASCII.Serializable, Binary.Serializable {
 
 extension IETF.RFC.`9557`.Timestamp: ASCII.Parseable {
 
+    @inlinable
     public init(_ string: some StringProtocol) throws(Error) {
         try self.init(ascii: string.utf8.lazy.map(Byte.init(bitPattern:)))
     }
@@ -112,7 +113,7 @@ extension IETF.RFC.`9557`.Timestamp: Swift::RawRepresentable {
     public typealias RawValue = String
 
     public var rawValue: String {
-        String(decoding: serialized, as: UTF8.self)
+        description
     }
 
     public init?(rawValue: String) {
@@ -127,6 +128,10 @@ extension IETF.RFC.`9557`.Timestamp: Swift::RawRepresentable {
 extension IETF.RFC.`9557`.Timestamp: CustomStringConvertible {
 
     public var description: String {
-        String(decoding: serialized, as: UTF8.self)
+        var text = base.description
+        if let suffix {
+            text += suffix.description
+        }
+        return text
     }
 }
