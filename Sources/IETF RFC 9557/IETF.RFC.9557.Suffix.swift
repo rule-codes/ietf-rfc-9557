@@ -72,7 +72,7 @@ extension IETF.RFC.`9557`.Suffix: ASCII.Serializable, Binary.Serializable {
             if tz.isCritical {
                 buffer.append(ASCII.Code.exclamationPoint)
             }
-            buffer.append(contentsOf: tz.identifier.utf8.map { ASCII.Code(unchecked: Byte($0)) })
+            buffer.append(contentsOf: tz.identifier.utf8.lazy.map { ASCII.Code(unchecked: Byte($0)) })
             buffer.append(ASCII.Code.rightSquareBracket)
         }
 
@@ -81,9 +81,9 @@ extension IETF.RFC.`9557`.Suffix: ASCII.Serializable, Binary.Serializable {
             if cal.isCritical {
                 buffer.append(ASCII.Code.exclamationPoint)
             }
-            buffer.append(contentsOf: "u-ca".utf8.map { ASCII.Code(unchecked: Byte($0)) })
+            buffer.append(contentsOf: "u-ca".utf8.lazy.map { ASCII.Code(unchecked: Byte($0)) })
             buffer.append(ASCII.Code.equalsSign)
-            buffer.append(contentsOf: cal.identifier.utf8.map { ASCII.Code(unchecked: Byte($0)) })
+            buffer.append(contentsOf: cal.identifier.utf8.lazy.map { ASCII.Code(unchecked: Byte($0)) })
             buffer.append(ASCII.Code.rightSquareBracket)
         }
 
@@ -109,7 +109,7 @@ extension IETF.RFC.`9557`.Suffix: ASCII.Serializable, Binary.Serializable {
             if tz.isCritical {
                 buffer.append(ASCII.Code.exclamationPoint.byte)
             }
-            buffer.append(contentsOf: [Byte](utf8: tz.identifier))
+            buffer.append(contentsOf: tz.identifier.utf8.lazy.map(Byte.init(bitPattern:)))
             buffer.append(ASCII.Code.rightSquareBracket.byte)
         }
 
@@ -118,9 +118,9 @@ extension IETF.RFC.`9557`.Suffix: ASCII.Serializable, Binary.Serializable {
             if cal.isCritical {
                 buffer.append(ASCII.Code.exclamationPoint.byte)
             }
-            buffer.append(contentsOf: [Byte](utf8: "u-ca"))
+            buffer.append(contentsOf: "u-ca".utf8.lazy.map(Byte.init(bitPattern:)))
             buffer.append(ASCII.Code.equalsSign.byte)
-            buffer.append(contentsOf: [Byte](utf8: cal.identifier))
+            buffer.append(contentsOf: cal.identifier.utf8.lazy.map(Byte.init(bitPattern:)))
             buffer.append(ASCII.Code.rightSquareBracket.byte)
         }
 

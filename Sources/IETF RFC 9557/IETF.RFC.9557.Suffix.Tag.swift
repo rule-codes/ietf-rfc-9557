@@ -64,14 +64,14 @@ extension IETF.RFC.`9557`.Suffix.Tag: ASCII.Serializable, Binary.Serializable {
         if value.critical {
             buffer.append(ASCII.Code.exclamationPoint)
         }
-        buffer.append(contentsOf: value.key.utf8.map { ASCII.Code(unchecked: Byte($0)) })
+        buffer.append(contentsOf: value.key.utf8.lazy.map { ASCII.Code(unchecked: Byte($0)) })
         buffer.append(ASCII.Code.equalsSign)
         var first = true
         for tagValue in value.values {
             if !first {
                 buffer.append(ASCII.Code.hyphen)
             }
-            buffer.append(contentsOf: tagValue.utf8.map { ASCII.Code(unchecked: Byte($0)) })
+            buffer.append(contentsOf: tagValue.utf8.lazy.map { ASCII.Code(unchecked: Byte($0)) })
             first = false
         }
         buffer.append(ASCII.Code.rightSquareBracket)
@@ -92,14 +92,14 @@ extension IETF.RFC.`9557`.Suffix.Tag: ASCII.Serializable, Binary.Serializable {
         if tag.critical {
             buffer.append(ASCII.Code.exclamationPoint.byte)
         }
-        buffer.append(contentsOf: [Byte](utf8: tag.key))
+        buffer.append(contentsOf: tag.key.utf8.lazy.map(Byte.init(bitPattern:)))
         buffer.append(ASCII.Code.equalsSign.byte)
         var first = true
         for value in tag.values {
             if !first {
                 buffer.append(ASCII.Code.hyphen.byte)
             }
-            buffer.append(contentsOf: [Byte](utf8: value))
+            buffer.append(contentsOf: value.utf8.lazy.map(Byte.init(bitPattern:)))
             first = false
         }
         buffer.append(ASCII.Code.rightSquareBracket.byte)
@@ -187,7 +187,7 @@ extension IETF.RFC.`9557`.Suffix.Tag: Swift::RawRepresentable {
     public typealias RawValue = String
 
     public var rawValue: String {
-        String(decoding: serialized, as: UTF8.self)
+        description
     }
 
     public init?(rawValue: String) {
@@ -202,6 +202,10 @@ extension IETF.RFC.`9557`.Suffix.Tag: Swift::RawRepresentable {
 extension IETF.RFC.`9557`.Suffix.Tag: CustomStringConvertible {
 
     public var description: String {
-        String(decoding: serialized, as: UTF8.self)
+        let length = values.reduce(3 + key.utf8.count) { $0 + 1 + $1.utf8.count }
+        var bytes: [Byte] = []
+        bytes.reserveCapacity(length)
+        Self.serialize(self, into: &bytes)
+        return String(decoding: bytes, as: UTF8.self)
     }
 }
