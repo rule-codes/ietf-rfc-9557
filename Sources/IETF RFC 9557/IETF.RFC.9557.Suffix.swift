@@ -191,7 +191,7 @@ extension IETF.RFC.`9557`.Suffix: ASCII.Parseable {
                 }
 
                 if key == "u-ca" {
-                    calendar = calendar ?? Calendar(tag)
+                    calendar = calendar ?? Calendar.named(by: tag)
                 } else if seenKeys.insert(key).inserted {
                     tags.append(tag)
                 }
