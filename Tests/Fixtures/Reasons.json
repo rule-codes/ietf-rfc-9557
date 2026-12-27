@@ -1,7 +1,7 @@
 [
   {
     "place": "Sources/IETF RFC 9557/IETF.RFC.9557.Validation.swift validateTimeZoneName index",
-    "digest": "889af7f58acec610-45f75a204a83ec71",
+    "digest": "889af7f58acec610-1d3a800aad4f2946",
     "claim": "safe",
     "reason": "`for index in bytes.indices` in the line above gives only indices of `bytes` itself, and nothing changes `bytes` in the loop. The forms the tool can prove, `for byte in bytes` and `popFirst()`, took about 110 ns a name against 60 to 75 ns.",
     "writer": 9668
