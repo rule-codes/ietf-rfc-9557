@@ -174,6 +174,25 @@ extension `IETF.RFC.9557.Validation Tests`.Test {
 
 extension `IETF.RFC.9557.Validation Tests`.Test {
     @Suite
+    struct `Refused Bytes` {
+        @Test(arguments: ["\u{E9}foo", "foo\u{E9}"])
+        func `a key holds ASCII only`(_ key: String) {
+            #expect(throws: IETF.RFC.`9557`.Validation.Error.invalidSuffixKey) {
+                try IETF.RFC.`9557`.Validation.validateSuffixKey(key)
+            }
+        }
+
+        @Test(arguments: ["", "08:45", "\u{E9}08:45", "+08:4\u{E9}", "+08-45", "+0a:45", "+08:4", "+08:450"])
+        func `an offset is a sign, two digits, a colon and two digits`(_ offset: String) {
+            #expect(throws: IETF.RFC.`9557`.Validation.Error.invalidTimeZoneOffset) {
+                try IETF.RFC.`9557`.Validation.validateTimeZoneOffset(offset)
+            }
+        }
+    }
+}
+
+extension `IETF.RFC.9557.Validation Tests`.Test {
+    @Suite
     struct `Registered Keys` {
         @Test
         func `u-ca is registered`() {

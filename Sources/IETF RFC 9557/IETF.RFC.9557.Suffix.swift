@@ -156,11 +156,10 @@ extension IETF.RFC.`9557`.Suffix: ASCII.Parseable {
             }
             let inside = rest.dropFirst()
             let content = inside.prefix { $0 != ASCII.Code.rightSquareBracket.byte }
-            let closing = inside.dropFirst(content.count)
-            guard !closing.isEmpty else {
+            rest = inside.dropFirst(content.count)
+            guard rest.popFirst() != nil else {
                 throw Error.malformedBrackets(String(decoding: bytes, as: UTF8.self))
             }
-            rest = closing.dropFirst()
 
             let critical = content.first == ASCII.Code.exclamationPoint.byte
             let tagContent = content.dropFirst(critical ? 1 : 0)
@@ -174,10 +173,7 @@ extension IETF.RFC.`9557`.Suffix: ASCII.Parseable {
             if !assignment.isEmpty {
                 let valueBytes = assignment.dropFirst()
 
-                guard !keyBytes.isEmpty else {
-                    throw Error.invalidKey("")
-                }
-                guard !valueBytes.isEmpty else {
+                guard keyBytes.isEmpty || !valueBytes.isEmpty else {
                     throw Error.invalidValue("")
                 }
 
@@ -195,12 +191,9 @@ extension IETF.RFC.`9557`.Suffix: ASCII.Parseable {
                 }
 
                 if key == "u-ca" {
-                    if calendar == nil, let identifier = values.first {
-                        calendar = try critical ? Calendar.critical(identifier) : Calendar(identifier)
-                    }
-                } else if !seenKeys.contains(key) {
+                    calendar = calendar ?? Calendar(tag)
+                } else if seenKeys.insert(key).inserted {
                     tags.append(tag)
-                    seenKeys.insert(key)
                 }
             } else {
 

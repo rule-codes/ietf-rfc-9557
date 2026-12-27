@@ -48,7 +48,7 @@ extension IETF.RFC.`9557`.Validation {
 
     @_transparent
     public static func isExperimentalKey(_ key: String) -> Bool {
-        key.hasPrefix("_")
+        key.utf8.first == UInt8(ascii: "_")
     }
 
 }
@@ -100,7 +100,8 @@ extension IETF.RFC.`9557`.Validation {
         var partLength = 0
         var allDots = true
 
-        for byte in bytes {
+        for index in bytes.indices {
+            let byte = bytes[index]
             let code: ASCII.Code
             do throws(ASCII.Code.Error) {
                 code = try ASCII.Code(byte)
@@ -113,28 +114,22 @@ extension IETF.RFC.`9557`.Validation {
                 guard partLength > 0 else {
                     throw Error.invalidTimeZoneName
                 }
-                if allDots && partLength > 0 && partLength <= 2 {
+                if allDots && partLength <= 2 {
                     throw Error.invalidTimeZoneName
                 }
                 partLength = 0
                 allDots = true
             } else {
-                if partLength == 0,
-                    !(code.isLetter || code == ASCII.Code.period || code == ASCII.Code.underline)
-                {
+                guard
+                    code.isLetter || code == ASCII.Code.period || code == ASCII.Code.underline
+                        || (partLength > 0
+                            && (code.isDigit || code == ASCII.Code.hyphen || code == ASCII.Code.plus))
+                else {
                     throw Error.invalidTimeZoneName
                 }
                 partLength &+= 1
                 if code != ASCII.Code.period {
                     allDots = false
-                }
-
-                let valid =
-                    code.isLetter || code.isDigit || code == ASCII.Code.period
-                    || code == ASCII.Code.underline || code == ASCII.Code.hyphen
-                    || code == ASCII.Code.plus
-                guard valid else {
-                    throw Error.invalidTimeZoneName
                 }
             }
         }

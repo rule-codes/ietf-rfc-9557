@@ -25,6 +25,12 @@ extension IETF.RFC.`9557`.Suffix.Calendar {
         self.init(__unchecked: (), identifier: identifier, isCritical: false)
     }
 
+    @usableFromInline
+    init?(_ tag: IETF.RFC.`9557`.Suffix.Tag) {
+        guard let identifier = tag.values.first else { return nil }
+        self.init(__unchecked: (), identifier: identifier, isCritical: tag.critical)
+    }
+
     public static func critical(_ identifier: String) throws(IETF.RFC.`9557`.Suffix.Error) -> Self {
         let elective = try Self(identifier)
         return Self(__unchecked: (), identifier: elective.identifier, isCritical: true)

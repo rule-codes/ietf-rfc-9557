@@ -3,6 +3,7 @@ internal import ASCII
 extension ASCII.Code {
 
     init(validated byte: UInt8) {
-        self.init(byte & 0x7F)
+        let code = byte & 0x7F
+        self.init(code)
     }
 }

@@ -35,9 +35,6 @@ extension IETF.RFC.`9557`.Suffix {
             }
 
             for value in values {
-                guard !value.isEmpty else {
-                    throw Error.invalidValue("")
-                }
                 do throws(IETF.RFC.`9557`.Validation.Error) {
                     try IETF.RFC.`9557`.Validation.validateSuffixValue(value)
                 } catch {
@@ -120,22 +117,17 @@ extension IETF.RFC.`9557`.Suffix.Tag: ASCII.Parseable {
             throw Error.emptyKey
         }
 
-        var last: Byte? = nil
-        for byte in bytes {
-            do throws(ASCII.Code.Error) {
-                _ = try ASCII.Code(byte)
-            } catch {
-                throw Error.invalidKey(String(decoding: bytes, as: UTF8.self))
-            }
-            last = byte
+        guard bytes.allSatisfy({ $0.bitPattern < 0x80 }) else {
+            throw Error.invalidKey(String(decoding: bytes, as: UTF8.self))
         }
 
+        let closed = bytes.suffix(1).first == ASCII.Code.rightSquareBracket.byte
         let opened = bytes.dropFirst(bytes.first == ASCII.Code.leftSquareBracket.byte ? 1 : 0)
-        let content = opened.dropLast(last == ASCII.Code.rightSquareBracket.byte ? 1 : 0)
+        let content = opened.dropLast(closed ? 1 : 0)
         let critical = content.first == ASCII.Code.exclamationPoint.byte
         let pair = content.dropFirst(critical ? 1 : 0)
         let key = pair.prefix { $0 != ASCII.Code.equalsSign.byte }
-        let assignment = pair.dropFirst(key.count)
+        let assignment = pair.drop { $0 != ASCII.Code.equalsSign.byte }
 
         guard !key.isEmpty, !assignment.isEmpty else {
             throw Error.emptyKey
@@ -148,7 +140,7 @@ extension IETF.RFC.`9557`.Suffix.Tag: ASCII.Parseable {
         )
     }
 
-    @usableFromInline
+    @inlinable
     static func values<Bytes: Swift::Collection>(in bytes: Bytes) -> [String]
     where Bytes.Element == Byte {
         var values: [String] = []
@@ -157,8 +149,7 @@ extension IETF.RFC.`9557`.Suffix.Tag: ASCII.Parseable {
             let value = rest.prefix { $0 != ASCII.Code.hyphen.byte }
             values.append(String(decoding: value, as: UTF8.self))
             rest = rest.dropFirst(value.count)
-            guard !rest.isEmpty else { return values }
-            rest = rest.dropFirst()
+            guard rest.popFirst() != nil else { return values }
         }
     }
 }

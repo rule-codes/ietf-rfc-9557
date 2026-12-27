@@ -1,0 +1,16 @@
+[
+  {
+    "place": "Sources/IETF RFC 9557/IETF.RFC.9557.Validation.swift validateTimeZoneName index",
+    "digest": "889af7f58acec610-45f75a204a83ec71",
+    "claim": "safe",
+    "reason": "`for index in bytes.indices` in the line above gives only indices of `bytes` itself, and nothing changes `bytes` in the loop. The forms the tool can prove, `for byte in bytes` and `popFirst()`, took about 110 ns a name against 60 to 75 ns.",
+    "writer": 9668
+  },
+  {
+    "place": "Sources/IETF RFC 9557/IETF.RFC.9557.Suffix.Error.swift IETF.RFC.`9557`.Suffix.Error.init unrun",
+    "digest": "5ec639f9fdecc0f5",
+    "claim": "unreachable",
+    "reason": "The switch must name every case. Only `Suffix.init(ascii:)` calls this initializer, with the error of a tag whose values come from `Suffix.Tag.values(in:)`, which appends one value before it can return, so `Suffix.Tag.init(key:values:critical:)` never throws `emptyValues` there.",
+    "writer": 9668
+  }
+]
