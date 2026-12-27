@@ -100,8 +100,7 @@ extension IETF.RFC.`9557`.Validation {
         var partLength = 0
         var allDots = true
 
-        for index in bytes.indices {
-            let byte = bytes[index]
+        for byte in bytes {
             let code: ASCII.Code
             do throws(ASCII.Code.Error) {
                 code = try ASCII.Code(byte)
@@ -125,7 +124,7 @@ extension IETF.RFC.`9557`.Validation {
                 {
                     throw Error.invalidTimeZoneName
                 }
-                partLength += 1
+                partLength &+= 1
                 if code != ASCII.Code.period {
                     allDots = false
                 }

@@ -64,14 +64,14 @@ extension IETF.RFC.`9557`.Suffix.Tag: ASCII.Serializable, Binary.Serializable {
         if value.critical {
             buffer.append(ASCII.Code.exclamationPoint)
         }
-        buffer.append(contentsOf: value.key.utf8.lazy.map { ASCII.Code(unchecked: Byte($0)) })
+        buffer.append(contentsOf: value.key.utf8.lazy.map(ASCII.Code.init(validated:)))
         buffer.append(ASCII.Code.equalsSign)
         var first = true
         for tagValue in value.values {
             if !first {
                 buffer.append(ASCII.Code.hyphen)
             }
-            buffer.append(contentsOf: tagValue.utf8.lazy.map { ASCII.Code(unchecked: Byte($0)) })
+            buffer.append(contentsOf: tagValue.utf8.lazy.map(ASCII.Code.init(validated:)))
             first = false
         }
         buffer.append(ASCII.Code.rightSquareBracket)
@@ -120,66 +120,46 @@ extension IETF.RFC.`9557`.Suffix.Tag: ASCII.Parseable {
             throw Error.emptyKey
         }
 
-        var last = bytes.startIndex
-        var index = bytes.startIndex
-        while index < bytes.endIndex {
+        var last: Byte? = nil
+        for byte in bytes {
             do throws(ASCII.Code.Error) {
-                _ = try ASCII.Code(bytes[index])
+                _ = try ASCII.Code(byte)
             } catch {
                 throw Error.invalidKey(String(decoding: bytes, as: UTF8.self))
             }
-            last = index
-            index = bytes.index(after: index)
+            last = byte
         }
 
-        var start = bytes.startIndex
-        var end = bytes.endIndex
-        if bytes[start] == ASCII.Code.leftSquareBracket.byte {
-            start = bytes.index(after: start)
-        }
-        if bytes[last] == ASCII.Code.rightSquareBracket.byte {
-            end = last
-        }
+        let opened = bytes.dropFirst(bytes.first == ASCII.Code.leftSquareBracket.byte ? 1 : 0)
+        let content = opened.dropLast(last == ASCII.Code.rightSquareBracket.byte ? 1 : 0)
+        let critical = content.first == ASCII.Code.exclamationPoint.byte
+        let pair = content.dropFirst(critical ? 1 : 0)
+        let key = pair.prefix { $0 != ASCII.Code.equalsSign.byte }
+        let assignment = pair.dropFirst(key.count)
 
-        guard start < end else {
+        guard !key.isEmpty, !assignment.isEmpty else {
             throw Error.emptyKey
         }
 
-        let critical = bytes[start] == ASCII.Code.exclamationPoint.byte
-        let keyStart = critical ? bytes.index(after: start) : start
+        try self.init(
+            key: String(decoding: key, as: UTF8.self),
+            values: Self.values(in: assignment.dropFirst()),
+            critical: critical
+        )
+    }
 
-        var equals: Bytes.Index? = nil
-        index = keyStart
-        while index < end {
-            if bytes[index] == ASCII.Code.equalsSign.byte {
-                equals = index
-                break
-            }
-            index = bytes.index(after: index)
-        }
-
-        guard let equals else {
-            throw Error.emptyKey
-        }
-
-        guard keyStart < equals else {
-            throw Error.emptyKey
-        }
-
-        let key = String(decoding: bytes[keyStart..<equals], as: UTF8.self)
+    @usableFromInline
+    static func values<Bytes: Swift::Collection>(in bytes: Bytes) -> [String]
+    where Bytes.Element == Byte {
         var values: [String] = []
-        var valueStart = bytes.index(after: equals)
-        index = valueStart
-        while index < end {
-            if bytes[index] == ASCII.Code.hyphen.byte {
-                values.append(String(decoding: bytes[valueStart..<index], as: UTF8.self))
-                valueStart = bytes.index(after: index)
-            }
-            index = bytes.index(after: index)
+        var rest = bytes.dropFirst(0)
+        while true {
+            let value = rest.prefix { $0 != ASCII.Code.hyphen.byte }
+            values.append(String(decoding: value, as: UTF8.self))
+            rest = rest.dropFirst(value.count)
+            guard !rest.isEmpty else { return values }
+            rest = rest.dropFirst()
         }
-        values.append(String(decoding: bytes[valueStart..<end], as: UTF8.self))
-
-        try self.init(key: key, values: values, critical: critical)
     }
 }
 
@@ -202,7 +182,7 @@ extension IETF.RFC.`9557`.Suffix.Tag: Swift::RawRepresentable {
 extension IETF.RFC.`9557`.Suffix.Tag: CustomStringConvertible {
 
     public var description: String {
-        let length = values.reduce(3 + key.utf8.count) { $0 + 1 + $1.utf8.count }
+        let length = values.reduce(3 + key.utf8.count) { $0 &+ 1 &+ $1.utf8.count }
         var bytes: [Byte] = []
         bytes.reserveCapacity(length)
         Self.serialize(self, into: &bytes)

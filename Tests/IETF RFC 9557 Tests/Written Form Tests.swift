@@ -59,6 +59,38 @@ extension `IETF.RFC.9557 Written Form Tests` {
 
         @Test(
             arguments: [
+                "2022-07-08T00:14:07Z",
+                "2022-07-08T00:14:07Z[Europe/Paris][u-ca=hebrew][foo=a]",
+                "2022-07-08T00:14:07Z[!+08:45][!u-ca=hebrew][foo=a-b-c][bar=d]",
+            ]
+        )
+        func `a timestamp is written the same as codes and as bytes`(_ input: String) throws {
+            let timestamp = try IETF.RFC.`9557`.Timestamp(input)
+
+            var codes: [ASCII.Code] = []
+            IETF.RFC.`9557`.Timestamp.serialize(timestamp, into: &codes)
+            #expect(codes.map(\.byte) == [Byte](utf8: input))
+
+            var bytes: [Byte] = []
+            IETF.RFC.`9557`.Timestamp.serialize(timestamp, into: &bytes)
+            #expect(bytes == [Byte](utf8: input))
+        }
+
+        @Test(arguments: ["[foo=a]", "[foo=a-b-c]", "[!u-ca=hebrew]"])
+        func `a tag is written the same as codes and as bytes`(_ input: String) throws {
+            let tag = try IETF.RFC.`9557`.Suffix.Tag(input)
+
+            var codes: [ASCII.Code] = []
+            IETF.RFC.`9557`.Suffix.Tag.serialize(tag, into: &codes)
+            #expect(codes.map(\.byte) == [Byte](utf8: input))
+
+            var bytes: [Byte] = []
+            IETF.RFC.`9557`.Suffix.Tag.serialize(tag, into: &bytes)
+            #expect(bytes == [Byte](utf8: input))
+        }
+
+        @Test(
+            arguments: [
                 ("[Foo=bar]", IETF.RFC.`9557`.Suffix.Error.invalidKey("Foo")),
                 ("[foo=a-]", .invalidValue("")),
                 ("[!knort=blargel]", .criticalTagNotSupported("knort")),

@@ -72,7 +72,7 @@ extension IETF.RFC.`9557`.Suffix: ASCII.Serializable, Binary.Serializable {
             if tz.isCritical {
                 buffer.append(ASCII.Code.exclamationPoint)
             }
-            buffer.append(contentsOf: tz.identifier.utf8.lazy.map { ASCII.Code(unchecked: Byte($0)) })
+            buffer.append(contentsOf: tz.identifier.utf8.lazy.map(ASCII.Code.init(validated:)))
             buffer.append(ASCII.Code.rightSquareBracket)
         }
 
@@ -81,9 +81,9 @@ extension IETF.RFC.`9557`.Suffix: ASCII.Serializable, Binary.Serializable {
             if cal.isCritical {
                 buffer.append(ASCII.Code.exclamationPoint)
             }
-            buffer.append(contentsOf: "u-ca".utf8.lazy.map { ASCII.Code(unchecked: Byte($0)) })
+            buffer.append(contentsOf: "u-ca".utf8.lazy.map(ASCII.Code.init(validated:)))
             buffer.append(ASCII.Code.equalsSign)
-            buffer.append(contentsOf: cal.identifier.utf8.lazy.map { ASCII.Code(unchecked: Byte($0)) })
+            buffer.append(contentsOf: cal.identifier.utf8.lazy.map(ASCII.Code.init(validated:)))
             buffer.append(ASCII.Code.rightSquareBracket)
         }
 
@@ -149,63 +149,30 @@ extension IETF.RFC.`9557`.Suffix: ASCII.Parseable {
         var tags: [IETF.RFC.`9557`.Suffix.Tag] = []
         var seenKeys = Set<String>()
 
-        var index = bytes.startIndex
-        while index < bytes.endIndex {
-
-            guard bytes[index] == ASCII.Code.leftSquareBracket.byte else {
+        var rest = bytes.dropFirst(0)
+        while let open = rest.first {
+            guard open == ASCII.Code.leftSquareBracket.byte else {
                 throw Error.malformedBrackets(String(decoding: bytes, as: UTF8.self))
             }
-
-            let contentStart = bytes.index(after: index)
-
-            var bracketEnd: Bytes.Index? = nil
-            var searchIndex = contentStart
-            while searchIndex < bytes.endIndex {
-                if bytes[searchIndex] == ASCII.Code.rightSquareBracket.byte {
-                    bracketEnd = searchIndex
-                    break
-                }
-                searchIndex = bytes.index(after: searchIndex)
-            }
-
-            guard let end = bracketEnd else {
+            let inside = rest.dropFirst()
+            let content = inside.prefix { $0 != ASCII.Code.rightSquareBracket.byte }
+            let closing = inside.dropFirst(content.count)
+            guard !closing.isEmpty else {
                 throw Error.malformedBrackets(String(decoding: bytes, as: UTF8.self))
             }
+            rest = closing.dropFirst()
 
-            let content = bytes[contentStart..<end]
-            guard let firstByte = content.first else {
-                throw Error.emptyTag
-            }
-            let critical = firstByte == ASCII.Code.exclamationPoint.byte
-            let actualContent: Bytes.SubSequence
-            if critical {
-                let afterBang = content.index(after: content.startIndex)
-                guard afterBang < content.endIndex else {
-                    throw Error.emptyTag
-                }
-                actualContent = content[afterBang...]
-            } else {
-                actualContent = content
-            }
-
-            guard !actualContent.isEmpty else {
+            let critical = content.first == ASCII.Code.exclamationPoint.byte
+            let tagContent = content.dropFirst(critical ? 1 : 0)
+            guard let first = tagContent.first else {
                 throw Error.emptyTag
             }
 
-            var hasEquals = false
-            var equalsIndex: Bytes.Index? = nil
-            for i in actualContent.indices {
-                if actualContent[i] == ASCII.Code.equalsSign.byte {
-                    hasEquals = true
-                    equalsIndex = i
-                    break
-                }
-            }
+            let keyBytes = tagContent.prefix { $0 != ASCII.Code.equalsSign.byte }
+            let assignment = tagContent.dropFirst(keyBytes.count)
 
-            if hasEquals, let eqIdx = equalsIndex {
-
-                let keyBytes = actualContent[..<eqIdx]
-                let valueBytes = actualContent[actualContent.index(after: eqIdx)...]
+            if !assignment.isEmpty {
+                let valueBytes = assignment.dropFirst()
 
                 guard !keyBytes.isEmpty else {
                     throw Error.invalidKey("")
@@ -215,10 +182,7 @@ extension IETF.RFC.`9557`.Suffix: ASCII.Parseable {
                 }
 
                 let key = String(decoding: keyBytes, as: UTF8.self)
-                let values = valueBytes.split(
-                    separator: ASCII.Code.hyphen.byte,
-                    omittingEmptySubsequences: false
-                ).map { String(decoding: $0, as: UTF8.self) }
+                let values = Tag.values(in: valueBytes)
 
                 let tag: IETF.RFC.`9557`.Suffix.Tag
                 do throws(IETF.RFC.`9557`.Suffix.Tag.Error) {
@@ -244,12 +208,9 @@ extension IETF.RFC.`9557`.Suffix: ASCII.Parseable {
                     throw Error.multipleTimeZones
                 }
 
-                let tzString = String(decoding: actualContent, as: UTF8.self)
+                let tzString = String(decoding: tagContent, as: UTF8.self)
 
-                let firstCharByte = actualContent[actualContent.startIndex]
-                if firstCharByte == ASCII.Code.plus.byte
-                    || firstCharByte == ASCII.Code.hyphen.byte
-                {
+                if first == ASCII.Code.plus.byte || first == ASCII.Code.hyphen.byte {
                     do throws(IETF.RFC.`9557`.Validation.Error) {
                         try IETF.RFC.`9557`.Validation.validateTimeZoneOffset(tzString)
                     } catch {
@@ -265,8 +226,6 @@ extension IETF.RFC.`9557`.Suffix: ASCII.Parseable {
                     timeZone = .iana(tzString, critical: critical)
                 }
             }
-
-            index = bytes.index(after: end)
         }
 
         self.init(__unchecked: (), timeZone: timeZone, calendar: calendar, tags: tags)

@@ -71,41 +71,29 @@ extension IETF.RFC.`9557`.Timestamp: ASCII.Parseable {
             throw Error.empty
         }
 
-        let bracketIndex: Bytes.Index? = bytes.indices.first { index in
-            bytes[index] == ASCII.Code.leftSquareBracket.byte
+        let basePart = bytes.prefix { $0 != ASCII.Code.leftSquareBracket.byte }
+        let suffixPart = bytes.dropFirst(basePart.count)
+
+        let base: IETF.RFC.`3339`.DateTime
+        do throws(IETF.RFC.`3339`.DateTime.Error) {
+            base = try IETF.RFC.`3339`.DateTime(ascii: basePart)
+        } catch {
+            throw Error.invalidBase(String(decoding: basePart, as: UTF8.self))
         }
 
-        if let bracketIndex {
-
-            let basePart = bytes[..<bracketIndex]
-            let suffixPart = bytes[bracketIndex...]
-
-            let base: IETF.RFC.`3339`.DateTime
-            do throws(IETF.RFC.`3339`.DateTime.Error) {
-                base = try IETF.RFC.`3339`.DateTime(ascii: basePart)
-            } catch {
-                throw Error.invalidBase(String(decoding: basePart, as: UTF8.self))
-            }
-
-            let suffix: IETF.RFC.`9557`.Suffix
-            do throws(IETF.RFC.`9557`.Suffix.Error) {
-                suffix = try IETF.RFC.`9557`.Suffix(ascii: suffixPart)
-            } catch {
-                throw Error.invalidSuffix(error)
-            }
-
-            self.init(__unchecked: (), base: base, suffix: suffix)
-        } else {
-
-            let base: IETF.RFC.`3339`.DateTime
-            do throws(IETF.RFC.`3339`.DateTime.Error) {
-                base = try IETF.RFC.`3339`.DateTime(ascii: bytes)
-            } catch {
-                throw Error.invalidBase(String(decoding: bytes, as: UTF8.self))
-            }
-
+        guard !suffixPart.isEmpty else {
             self.init(__unchecked: (), base: base, suffix: nil)
+            return
         }
+
+        let suffix: IETF.RFC.`9557`.Suffix
+        do throws(IETF.RFC.`9557`.Suffix.Error) {
+            suffix = try IETF.RFC.`9557`.Suffix(ascii: suffixPart)
+        } catch {
+            throw Error.invalidSuffix(error)
+        }
+
+        self.init(__unchecked: (), base: base, suffix: suffix)
     }
 }
 
