@@ -10,6 +10,8 @@ extension IETF.RFC.`9557`.Suffix {
 
         case multipleTimeZones
 
+        case timeZoneAfterTag(_ timeZone: String)
+
         case invalidKey(_ key: String)
 
         case invalidValue(_ value: String)
@@ -67,6 +69,9 @@ extension IETF.RFC.`9557`.Suffix.Error: CustomStringConvertible {
 
         case .multipleTimeZones:
             return "Multiple time zones specified (only one allowed)"
+
+        case .timeZoneAfterTag(let timeZone):
+            return "Time zone '\(timeZone)' stands after a tag (it must come first)"
 
         case .invalidKey(let key):
             return "Invalid suffix key '\(key)': must be lowercase, start with letter/underscore"

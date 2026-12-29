@@ -35,6 +35,7 @@ struct `IETF.RFC.9557.Suffix.Error Tests` {
             (.malformedBrackets("[a"), "Malformed brackets in suffix: '[a'"),
             (.emptyTag, "Empty tag content in suffix"),
             (.multipleTimeZones, "Multiple time zones specified (only one allowed)"),
+            (.timeZoneAfterTag("UTC"), "Time zone 'UTC' stands after a tag (it must come first)"),
             (.invalidKey("A"), "Invalid suffix key 'A': must be lowercase, start with letter/underscore"),
             (.invalidValue("@"), "Invalid suffix value '@': must be alphanumeric"),
             (.invalidTimeZoneName(".."), "Invalid time zone name '..'"),

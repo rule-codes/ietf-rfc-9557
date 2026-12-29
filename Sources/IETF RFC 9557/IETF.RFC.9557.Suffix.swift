@@ -146,6 +146,7 @@ extension IETF.RFC.`9557`.Suffix: ASCII.Parseable {
 
         var timeZone: IETF.RFC.`9557`.TimeZone? = nil
         var calendar: Calendar? = nil
+        var calendarsDiffer = false
         var tags: [IETF.RFC.`9557`.Suffix.Tag] = []
         var seenKeys = Set<String>()
 
@@ -191,7 +192,14 @@ extension IETF.RFC.`9557`.Suffix: ASCII.Parseable {
                 }
 
                 if key == "u-ca" {
-                    calendar = calendar ?? Calendar.named(by: tag)
+                    let named = Calendar.named(by: tag)
+                    let kept = calendar ?? named
+                    let isCritical = kept.isCritical || named.isCritical
+                    calendarsDiffer = calendarsDiffer || kept.identifier != named.identifier
+                    guard !isCritical || !calendarsDiffer else {
+                        throw Error.duplicateKey(key)
+                    }
+                    calendar = isCritical ? kept.critical : kept
                 } else if seenKeys.insert(key).inserted {
                     tags.append(tag)
                 }
@@ -202,6 +210,10 @@ extension IETF.RFC.`9557`.Suffix: ASCII.Parseable {
                 }
 
                 let tzString = String(decoding: tagContent, as: UTF8.self)
+
+                guard calendar == nil, tags.isEmpty else {
+                    throw Error.timeZoneAfterTag(tzString)
+                }
 
                 if first == ASCII.Code.plus.byte || first == ASCII.Code.hyphen.byte {
                     do throws(IETF.RFC.`9557`.Validation.Error) {

@@ -213,8 +213,55 @@ extension `IETF.RFC.9557.Suffix Tests`.Test {
 
 extension `IETF.RFC.9557.Suffix Tests`.Test {
     @Suite
+    struct `Critical Duplicate Calendar` {
+        @Test(arguments: [
+            "[!u-ca=chinese][u-ca=japanese]",
+            "[u-ca=chinese][!u-ca=japanese]",
+            "[u-ca=chinese][u-ca=japanese][!u-ca=chinese]",
+            "[u-ca=islamic-civil][!u-ca=islamic-tbla]",
+        ])
+        func `calendars that differ are refused when one is critical`(_ input: String) {
+            #expect(throws: IETF.RFC.`9557`.Suffix.Error.duplicateKey("u-ca")) {
+                try IETF.RFC.`9557`.Suffix(input)
+            }
+        }
+
+        @Test(arguments: ["[u-ca=hebrew][!u-ca=hebrew]", "[!u-ca=hebrew][u-ca=hebrew]"])
+        func `one calendar named twice stays critical`(_ input: String) throws {
+            #expect(try IETF.RFC.`9557`.Suffix(input).description == "[!u-ca=hebrew]")
+        }
+    }
+}
+
+extension `IETF.RFC.9557.Suffix Tests`.Test {
+    @Suite
+    struct `Calendar Of Several Values` {
+        @Test(arguments: ["islamic-civil", "ethiopic-amete-alem", "1111-11-11"])
+        func `a calendar keeps every value of its tag`(_ identifier: String) throws {
+            let suffix = try IETF.RFC.`9557`.Suffix("[u-ca=\(identifier)]")
+            #expect(suffix.calendar == (try IETF.RFC.`9557`.Suffix.Calendar(identifier)))
+            #expect(suffix.calendar?.identifier == identifier)
+            #expect(suffix.description == "[u-ca=\(identifier)]")
+        }
+    }
+}
+
+extension `IETF.RFC.9557.Suffix Tests`.Test {
+    @Suite
+    struct `Time Zone Place` {
+        @Test(arguments: ["[u-ca=hebrew][UTC]", "[foo=bar][!UTC]", "[foo=bar][u-ca=hebrew][UTC]"])
+        func `a time zone after a tag is refused`(_ input: String) {
+            #expect(throws: IETF.RFC.`9557`.Suffix.Error.timeZoneAfterTag("UTC")) {
+                try IETF.RFC.`9557`.Suffix(input)
+            }
+        }
+    }
+}
+
+extension `IETF.RFC.9557.Suffix Tests`.Test {
+    @Suite
     struct `Built Suffix` {
-        @Test(arguments: ["", "foo@bar", "islamic-civil"])
+        @Test(arguments: ["", "foo@bar", "islamic-", "-civil", "islamic--civil"])
         func `an invalid calendar is refused`(_ identifier: String) {
             #expect(throws: IETF.RFC.`9557`.Suffix.Error.invalidValue(identifier)) {
                 try IETF.RFC.`9557`.Suffix.Calendar(identifier)

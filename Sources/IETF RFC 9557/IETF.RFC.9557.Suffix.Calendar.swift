@@ -18,7 +18,9 @@ extension IETF.RFC.`9557`.Suffix.Calendar {
 
     public init(_ identifier: String) throws(IETF.RFC.`9557`.Suffix.Error) {
         do throws(IETF.RFC.`9557`.Validation.Error) {
-            try IETF.RFC.`9557`.Validation.validateSuffixValue(identifier)
+            for value in IETF.RFC.`9557`.Suffix.Tag.values(in: identifier.utf8.lazy.map(Byte.init(bitPattern:))) {
+                try IETF.RFC.`9557`.Validation.validateSuffixValue(value)
+            }
         } catch {
             throw IETF.RFC.`9557`.Suffix.Error.invalidValue(identifier)
         }
@@ -26,13 +28,17 @@ extension IETF.RFC.`9557`.Suffix.Calendar {
     }
 
     @usableFromInline
-    static func named(by tag: IETF.RFC.`9557`.Suffix.Tag) -> Self? {
-        tag.values.first.map { Self(__unchecked: (), identifier: $0, isCritical: tag.critical) }
+    static func named(by tag: IETF.RFC.`9557`.Suffix.Tag) -> Self {
+        Self(__unchecked: (), identifier: tag.values.joined(separator: "-"), isCritical: tag.critical)
+    }
+
+    @usableFromInline
+    var critical: Self {
+        Self(__unchecked: (), identifier: identifier, isCritical: true)
     }
 
     public static func critical(_ identifier: String) throws(IETF.RFC.`9557`.Suffix.Error) -> Self {
-        let elective = try Self(identifier)
-        return Self(__unchecked: (), identifier: elective.identifier, isCritical: true)
+        try Self(identifier).critical
     }
 }
 
