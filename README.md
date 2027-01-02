@@ -8,6 +8,8 @@ Class: standard.
 
 Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €2,000 a year.
 
+Besides its own tests, this package is covered by the public test data of test262.
+
 ## Install
 
 - `.package(url: "https://github.com/rule-codes/ietf-rfc-9557", branch: "main")`
@@ -51,3 +53,7 @@ Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; t
 - `IETF.RFC.9557.Timestamp.RawValue` (typealias)
 - `IETF.RFC.9557.Validation` (enum)
 - `IETF.RFC.9557.Validation.Error` (enum)
+
+## Notice
+
+The notices of third-party material are in [NOTICE.md](NOTICE.md).
