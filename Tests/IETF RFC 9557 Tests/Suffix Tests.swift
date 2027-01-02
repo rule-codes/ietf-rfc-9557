@@ -27,7 +27,7 @@ extension `IETF.RFC.9557.Suffix Tests` {
         func `Reject critical experimental tags`() {
             let input = "[!_foo=bar]"
             #expect(throws: IETF.RFC.`9557`.Suffix.Error.self) {
-                try IETF.RFC.`9557`.Suffix(ascii: [Byte](utf8: input))
+                try IETF.RFC.`9557`.Suffix(ascii: input)
             }
         }
 
@@ -47,7 +47,7 @@ extension `IETF.RFC.9557.Suffix Tests`.Test {
         func `Reject experimental tags in normal parse`() {
             let input = "[_foo=bar]"
             #expect(throws: IETF.RFC.`9557`.Suffix.Error.self) {
-                try IETF.RFC.`9557`.Suffix(ascii: [Byte](utf8: input))
+                try IETF.RFC.`9557`.Suffix(ascii: input)
             }
         }
     }
@@ -60,17 +60,17 @@ extension `IETF.RFC.9557.Suffix Tests`.Test {
         func `Reject malformed brackets: unclosed`() {
             let input = "[Europe/Paris"
             #expect(throws: IETF.RFC.`9557`.Suffix.Error.self) {
-                try IETF.RFC.`9557`.Suffix(ascii: [Byte](utf8: input))
+                try IETF.RFC.`9557`.Suffix(ascii: input)
             }
         }
 
         @Test
         func `Reject empty tags`() {
             #expect(throws: IETF.RFC.`9557`.Suffix.Error.self) {
-                try IETF.RFC.`9557`.Suffix(ascii: [Byte](utf8: "[]"))
+                try IETF.RFC.`9557`.Suffix(ascii: "[]")
             }
             #expect(throws: IETF.RFC.`9557`.Suffix.Error.self) {
-                try IETF.RFC.`9557`.Suffix(ascii: [Byte](utf8: "[!]"))
+                try IETF.RFC.`9557`.Suffix(ascii: "[!]")
             }
         }
 
@@ -78,7 +78,7 @@ extension `IETF.RFC.9557.Suffix Tests`.Test {
         func `Reject multiple time zones`() {
             let input = "[Europe/Paris][America/New_York]"
             #expect(throws: IETF.RFC.`9557`.Suffix.Error.self) {
-                try IETF.RFC.`9557`.Suffix(ascii: [Byte](utf8: input))
+                try IETF.RFC.`9557`.Suffix(ascii: input)
             }
         }
 
@@ -86,11 +86,11 @@ extension `IETF.RFC.9557.Suffix Tests`.Test {
         func `Reject invalid suffix keys`() {
 
             #expect(throws: IETF.RFC.`9557`.Suffix.Error.self) {
-                try IETF.RFC.`9557`.Suffix(ascii: [Byte](utf8: "[U-CA=hebrew]"))
+                try IETF.RFC.`9557`.Suffix(ascii: "[U-CA=hebrew]")
             }
 
             #expect(throws: IETF.RFC.`9557`.Suffix.Error.self) {
-                try IETF.RFC.`9557`.Suffix(ascii: [Byte](utf8: "[1foo=bar]"))
+                try IETF.RFC.`9557`.Suffix(ascii: "[1foo=bar]")
             }
         }
 
@@ -98,7 +98,7 @@ extension `IETF.RFC.9557.Suffix Tests`.Test {
         func `Reject invalid suffix values`() {
 
             #expect(throws: IETF.RFC.`9557`.Suffix.Error.self) {
-                try IETF.RFC.`9557`.Suffix(ascii: [Byte](utf8: "[u-ca=foo@bar]"))
+                try IETF.RFC.`9557`.Suffix(ascii: "[u-ca=foo@bar]")
             }
         }
 
@@ -106,11 +106,11 @@ extension `IETF.RFC.9557.Suffix Tests`.Test {
         func `Reject invalid time zone names`() {
 
             #expect(throws: IETF.RFC.`9557`.Suffix.Error.self) {
-                try IETF.RFC.`9557`.Suffix(ascii: [Byte](utf8: "[.]"))
+                try IETF.RFC.`9557`.Suffix(ascii: "[.]")
             }
 
             #expect(throws: IETF.RFC.`9557`.Suffix.Error.self) {
-                try IETF.RFC.`9557`.Suffix(ascii: [Byte](utf8: "[..]"))
+                try IETF.RFC.`9557`.Suffix(ascii: "[..]")
             }
         }
     }
